@@ -28,7 +28,7 @@ export function LogoGrid({ logos, names, onDelete, pendingId, template }: Readon
                 className="checkerboard"
                 loading="lazy"
                 src={url}
-                style={{ aspectRatio: `${template.width} / ${template.height}` }}
+                style={{ aspectRatio: `${String(template.width)} / ${String(template.height)}` }}
               />
             </div>
             <div className="logo-card__info">
@@ -48,7 +48,7 @@ export function LogoGrid({ logos, names, onDelete, pendingId, template }: Readon
               <IconButton
                 disabled={pendingId === logo.id}
                 label="Удалить"
-                onClick={() => onDelete(logo)}
+                onClick={() => { onDelete(logo) }}
                 tone="danger"
               >
                 <TrashIcon />

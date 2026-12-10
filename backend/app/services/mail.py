@@ -1,3 +1,5 @@
+"""Письма-приглашения и отправка почты через SMTP."""
+
 import logging
 import smtplib
 import ssl
@@ -20,6 +22,7 @@ PLATE_BOX = (240, 120)
 
 
 def plate_preview(template: LogoTemplate) -> dict[str, int]:
+    """Размеры уменьшенной плашки и отступов для картинки в письме."""
     scale = min(PLATE_BOX[0] / template.width, PLATE_BOX[1] / template.height)
     return {
         "plate_width": round(template.width * scale),
@@ -32,6 +35,7 @@ def plate_preview(template: LogoTemplate) -> dict[str, int]:
 
 
 def build_invite(template: LogoTemplate, recipient: str, link: str) -> EmailMessage:
+    """Письмо-приглашение со ссылкой и требованиями к логотипу."""
     subject = f"Загрузите логотип: {template.name}"
     upload_formats = ", ".join(FORMAT_LABELS[item] for item in template.upload_formats)
     description = (
@@ -75,6 +79,7 @@ def build_invite(template: LogoTemplate, recipient: str, link: str) -> EmailMess
 
 
 def send(message: EmailMessage) -> None:
+    """Отправляет письмо по SMTP с TLS; без настроек почты ошибка 503."""
     if not (settings.mail_username and settings.mail_password and settings.mail_from):
         raise AppError(503, "mail_not_configured", "Отправка писем не настроена")
     context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)

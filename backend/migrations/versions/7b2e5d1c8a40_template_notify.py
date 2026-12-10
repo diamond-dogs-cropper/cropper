@@ -1,4 +1,4 @@
-"""template notify
+"""Template notify.
 
 Revision ID: 7b2e5d1c8a40
 Revises: 4f1d2c7a9b3e
@@ -17,6 +17,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    """Добавляет шаблону флаг уведомлений."""
     op.add_column(
         "templates",
         sa.Column("notify", sa.Boolean(), server_default=sa.text("false"), nullable=False),
@@ -24,4 +25,5 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    """Убирает флаг уведомлений."""
     op.drop_column("templates", "notify")

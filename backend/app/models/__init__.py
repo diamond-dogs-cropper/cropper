@@ -1,3 +1,5 @@
+"""Модели базы данных."""
+
 from app.db.base import Base
 from app.models.logo import Logo
 from app.models.recipient import Recipient

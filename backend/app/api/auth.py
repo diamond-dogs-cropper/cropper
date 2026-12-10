@@ -1,3 +1,5 @@
+"""Регистрация, вход и выход организатора."""
+
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Response
@@ -12,6 +14,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/register", status_code=201)
 def register(body: Credentials, db: DbSession, response: Response) -> UserOut:
+    """Создаёт аккаунт и сразу открывает сессию."""
     user = auth.register(db, body.email, body.password)
     set_session_cookie(response, auth.start_session(db, user))
     return UserOut.model_validate(user)
@@ -19,6 +22,7 @@ def register(body: Credentials, db: DbSession, response: Response) -> UserOut:
 
 @router.post("/login")
 def login(body: Credentials, db: DbSession, response: Response) -> UserOut:
+    """Проверяет почту и пароль и открывает сессию."""
     user = auth.authenticate(db, body.email, body.password)
     set_session_cookie(response, auth.start_session(db, user))
     return UserOut.model_validate(user)
@@ -28,6 +32,7 @@ def login(body: Credentials, db: DbSession, response: Response) -> UserOut:
 def logout(
     db: DbSession, response: Response, session: Annotated[str | None, Cookie()] = None
 ) -> None:
+    """Закрывает сессию и удаляет cookie."""
     if session:
         auth.end_session(db, session)
     response.delete_cookie(SESSION_COOKIE, path="/")
@@ -35,10 +40,12 @@ def logout(
 
 @router.get("/me")
 def me(user: CurrentUser) -> UserOut:
+    """Возвращает организатора текущей сессии."""
     return UserOut.model_validate(user)
 
 
 def set_session_cookie(response: Response, token: str) -> None:
+    """Кладёт токен сессии в httpOnly-cookie."""
     response.set_cookie(
         SESSION_COOKIE,
         token,

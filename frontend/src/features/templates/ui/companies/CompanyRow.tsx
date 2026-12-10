@@ -29,14 +29,14 @@ interface CompanyRowProps {
 
 function buildMenu(recipient: Recipient, actions: CompanyActions, copy: () => void): MenuItem[] {
   const items: MenuItem[] = [
-    { label: 'Изменить или добавить заметку', onSelect: () => actions.onEdit(recipient) },
+    { label: 'Изменить или добавить заметку', onSelect: () => { actions.onEdit(recipient) } },
   ]
-  const mark = (value: Recipient['mark']) => () => actions.onChange(recipient, { mark: value })
+  const mark = (value: Recipient['mark']) => () => { actions.onChange(recipient, { mark: value }) }
 
   if (recipient.logo) {
     items.push(
       { label: 'Скопировать ссылку для замены', onSelect: copy },
-      { label: 'Удалить логотип', onSelect: () => actions.onDeleteLogo(recipient), tone: 'danger' },
+      { label: 'Удалить логотип', onSelect: () => { actions.onDeleteLogo(recipient) }, tone: 'danger' },
     )
   } else {
     items.push(
@@ -48,7 +48,7 @@ function buildMenu(recipient: Recipient, actions: CompanyActions, copy: () => vo
         : { label: 'Отметить: логотип не нужен', onSelect: mark('skip') },
     )
   }
-  items.push({ label: 'Удалить из списка', onSelect: () => actions.onDelete(recipient), tone: 'danger' })
+  items.push({ label: 'Удалить из списка', onSelect: () => { actions.onDelete(recipient) }, tone: 'danger' })
   return items
 }
 
@@ -60,7 +60,7 @@ function RowThumb({ recipient, template }: Readonly<{ recipient: Recipient; temp
         className="checkerboard"
         loading="lazy"
         src={getLogoUrl(template.id, recipient.logo.id)}
-        style={{ aspectRatio: `${template.width} / ${template.height}` }}
+        style={{ aspectRatio: `${String(template.width)} / ${String(template.height)}` }}
       />
     )
   }
@@ -68,10 +68,11 @@ function RowThumb({ recipient, template }: Readonly<{ recipient: Recipient; temp
 }
 
 function RowDetails({ recipient }: Readonly<{ recipient: Recipient }>) {
-  const sentAs = recipient.logo && recipient.company && recipient.logo.company !== recipient.company
+  const logo = recipient.logo
+  const sentAs = logo && recipient.company && logo.company !== recipient.company ? logo.company : null
   const parts = [
     recipient.company ? recipient.email ?? 'без почты' : null,
-    sentAs ? `прислали как: ${recipient.logo?.company}` : null,
+    sentAs ? `прислали как: ${sentAs}` : null,
   ].filter(Boolean)
 
   return (
@@ -107,7 +108,7 @@ export function CompanyRow({ actions, isBusy, recipient, template }: Readonly<Co
             aria-label={`${state === 'invited' ? 'Напомнить' : 'Отправить письмо'}: ${getCompanyName(recipient)}`}
             className="outline-button outline-button--small"
             disabled={isBusy}
-            onClick={() => actions.onInvite([recipient])}
+            onClick={() => { actions.onInvite([recipient]) }}
             type="button"
           >
             {state === 'invited' ? 'Напомнить' : 'Отправить письмо'}

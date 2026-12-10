@@ -145,7 +145,7 @@ export function validate(values: FormValues): { errors: FormErrors; input: Templ
   const width = readSide(values.width)
   const height = readSide(values.height)
   const padding = readPadding(values)
-  const sideError = `От ${MIN_SIDE} до ${MAX_SIDE} px`
+  const sideError = `От ${String(MIN_SIDE)} до ${String(MAX_SIDE)} px`
   const checks: [keyof FormErrors, boolean, string | undefined][] = [
     ['name', !name, 'Введите название шаблона'],
     ['width', width === null, sideError],

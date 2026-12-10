@@ -40,7 +40,7 @@ export function InviteForm({ onInvited, template }: Readonly<InviteFormProps>) {
         aria-label="Почта компании"
         autoComplete="off"
         name="email"
-        onChange={event => setEmail(event.target.value)}
+        onChange={event => { setEmail(event.target.value) }}
         placeholder="Пригласить по почте — добавим в список"
         required
         type="email"

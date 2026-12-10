@@ -6,7 +6,7 @@ interface PlateThumbProps {
 }
 
 function percent(part: number, whole: number): string {
-  return `${(part / whole) * 100}%`
+  return `${String((part / whole) * 100)}%`
 }
 
 export function PlateThumb({ box, template }: Readonly<PlateThumbProps>) {

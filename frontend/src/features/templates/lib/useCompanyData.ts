@@ -18,21 +18,25 @@ export function useCompanyData(templateId: string) {
     let isCurrent = true
 
     Promise.all([getLogos(templateId), getRecipients(templateId)])
-      .then(([logos, recipients]) => isCurrent && setState({ id: templateId, logos, recipients }))
-      .catch(
-        (error: unknown) => isCurrent && setState({ id: templateId, message: getErrorMessage(error) }),
-      )
+      .then(([logos, recipients]) => {
+        if (isCurrent) {
+          setState({ id: templateId, logos, recipients })
+        }
+      })
+      .catch((error: unknown) => {
+        if (isCurrent) {
+          setState({ id: templateId, message: getErrorMessage(error) })
+        }
+      })
 
     return () => {
       isCurrent = false
     }
   }, [templateId])
 
-  const update = useCallback(
-    (change: (data: CompanyData) => CompanyData) =>
-      setState(current => (current && 'logos' in current ? { ...current, ...change(current) } : current)),
-    [],
-  )
+  const update = useCallback((change: (data: CompanyData) => CompanyData) => {
+    setState(current => (current && 'logos' in current ? { ...current, ...change(current) } : current))
+  }, [])
 
   return [state?.id === templateId ? state : null, update] as const
 }

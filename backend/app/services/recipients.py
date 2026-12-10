@@ -1,3 +1,5 @@
+"""Список компаний шаблона и письма им."""
+
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
@@ -11,15 +13,18 @@ from app.services import logos, mail
 
 
 def recipient_link(template: Template, recipient: Recipient) -> str:
+    """Именная ссылка компании."""
     return f"{settings.public_url.rstrip('/')}/t/{template.id}?r={recipient.id}"
 
 
 def list_for(db: Session, template: Template) -> list[Recipient]:
+    """Компании шаблона в порядке добавления."""
     query = select(Recipient).where(Recipient.template_id == template.id)
     return list(db.scalars(query.order_by(Recipient.created_at, Recipient.id)))
 
 
 def get(db: Session, template: Template, recipient_id: str) -> Recipient:
+    """Компания шаблона или ошибка 404."""
     recipient = db.get(Recipient, recipient_id)
     if recipient is None or recipient.template_id != template.id:
         raise AppError(404, "recipient_not_found", "Компания не найдена в списке")
@@ -27,12 +32,14 @@ def get(db: Session, template: Template, recipient_id: str) -> Recipient:
 
 
 def find_public(db: Session, template: Template, recipient_id: str | None) -> Recipient | None:
+    """Компания по токену из ссылки; чужой или неверный токен даёт None."""
     recipient = db.get(Recipient, recipient_id) if recipient_id else None
     return recipient if recipient and recipient.template_id == template.id else None
 
 
 def add(db: Session, template: Template, items: list[RecipientIn]) -> list[Recipient]:
     # Одно now() на всю вставку перемешало бы порядок, поэтому время задаём сами с шагом.
+    """Добавляет компании, сохраняя порядок из списка."""
     start = datetime.now(UTC)
     added = [
         Recipient(
@@ -49,6 +56,7 @@ def add(db: Session, template: Template, items: list[RecipientIn]) -> list[Recip
 
 
 def update(db: Session, template: Template, recipient: Recipient, patch: RecipientPatch) -> None:
+    """Применяет изменения компании, в том числе привязку логотипа."""
     changes = patch.model_dump(exclude_unset=True)
     if "logo_id" in changes and changes["logo_id"] is not None:
         logo = logos.get(db, template, changes["logo_id"])
@@ -63,17 +71,20 @@ def update(db: Session, template: Template, recipient: Recipient, patch: Recipie
 
 
 def delete(db: Session, recipient: Recipient) -> None:
+    """Удаляет компанию; её логотип остаётся в шаблоне."""
     db.delete(recipient)
     db.commit()
 
 
 def ensure_open(template: Template) -> None:
+    """Ошибка 409, если сбор закрыт и письма отправлять нельзя."""
     if not template.is_open:
         message = "Сбор закрыт — откройте его, чтобы отправить письма"
         raise AppError(409, "collection_closed", message)
 
 
 def send_invite(db: Session, template: Template, recipient: Recipient) -> None:
+    """Отправляет компании письмо с именной ссылкой и запоминает время."""
     if not recipient.email:
         raise AppError(422, "no_email", "У компании не указана почта")
     mail.send(mail.build_invite(template, recipient.email, recipient_link(template, recipient)))
@@ -82,6 +93,7 @@ def send_invite(db: Session, template: Template, recipient: Recipient) -> None:
 
 
 def invite_by_email(db: Session, template: Template, email: str) -> Recipient:
+    """Приглашает по почте: находит компанию с этим адресом или добавляет новую."""
     query = select(Recipient).where(
         Recipient.template_id == template.id, func.lower(Recipient.email) == email.lower()
     )
@@ -98,6 +110,7 @@ def invite_by_email(db: Session, template: Template, email: str) -> Recipient:
 def invite_many(
     db: Session, template: Template, ids: list[str]
 ) -> tuple[list[Recipient], str | None]:
+    """Отправляет письма по очереди и останавливается на первой ошибке."""
     sent: list[Recipient] = []
     for recipient_id in dict.fromkeys(ids):
         recipient = get(db, template, recipient_id)

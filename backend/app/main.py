@@ -1,3 +1,5 @@
+"""Точка входа FastAPI."""
+
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
@@ -10,6 +12,7 @@ from app.storage.client import ensure_bucket
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
+    """При старте создаёт бакет для логотипов, если его нет."""
     ensure_bucket()
     yield
 

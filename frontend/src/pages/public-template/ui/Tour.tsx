@@ -22,12 +22,17 @@ function wasShown(storageKey: string): boolean {
   }
 }
 
+// Индекс -1 значит «подсказки уже показаны»: hints.at(-1) вернул бы последнюю.
+function hintAt(hints: TourHint[], index: number) {
+  return index < 0 ? undefined : hints.at(index)
+}
+
 export function Tour({ hints, isForced = false, label, storageKey }: Readonly<TourProps>) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [index, setIndex] = useState(() => (isForced || !wasShown(storageKey) ? 0 : -1))
   const [box, setBox] = useState<DOMRect | null>(null)
   const [viewport, setViewport] = useState({ height: 0, width: 0 })
-  const hint = hints[index]
+  const hint = hintAt(hints, index)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -51,7 +56,7 @@ export function Tour({ hints, isForced = false, label, storageKey }: Readonly<To
       globalThis.addEventListener('resize', measure, { signal: listeners.signal })
       globalThis.addEventListener('scroll', measure, { capture: true, passive: true, signal: listeners.signal })
     }
-    return () => listeners.abort()
+    return () => { listeners.abort() }
   }, [hint])
 
   if (!hint) {
@@ -94,12 +99,18 @@ export function Tour({ hints, isForced = false, label, storageKey }: Readonly<To
         <div className="crop-tour__actions">
           <button
             className="primary-button"
-            onClick={() => (isLast ? finish() : setIndex(index + 1))}
+            onClick={() => {
+              if (isLast) {
+                finish()
+              } else {
+                setIndex(index + 1)
+              }
+            }}
             type="button"
           >
             {isLast ? 'Понятно' : 'Далее'}
           </button>
-          {index > 0 ? <button onClick={() => setIndex(index - 1)} type="button">Назад</button> : null}
+          {index > 0 ? <button onClick={() => { setIndex(index - 1) }} type="button">Назад</button> : null}
           {isLast ? null : <button onClick={finish} type="button">Пропустить</button>}
         </div>
       </div>

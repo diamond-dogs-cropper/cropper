@@ -65,11 +65,13 @@ function distanceFrom(mask: Uint8Array, width: number, height: number, limit: nu
   for (let pixel = 0; pixel < width * height; pixel += 1) {
     if (mask[pixel]) {
       distance[pixel] = 0
-      let isEdge = false
+      let outside = 0
       visitNeighbours(pixel, width, height, next => {
-        isEdge ||= !mask[next]
+        if (!mask[next]) {
+          outside += 1
+        }
       })
-      if (isEdge) {
+      if (outside > 0) {
         queue[tail] = pixel
         tail += 1
       }
@@ -87,7 +89,7 @@ function distanceFrom(mask: Uint8Array, width: number, height: number, limit: nu
     const pixel = queue[head]
     const step = distance[pixel] + 1
     if (step <= limit) {
-      visitNeighbours(pixel, width, height, next => visit(next, step))
+      visitNeighbours(pixel, width, height, next => { visit(next, step) })
     }
   }
   return distance

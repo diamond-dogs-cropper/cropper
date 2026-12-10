@@ -1,3 +1,5 @@
+"""Модель шаблона плашки."""
+
 import secrets
 from datetime import datetime
 
@@ -9,10 +11,13 @@ from app.db.base import Base
 
 
 def new_template_id() -> str:
+    """Короткий случайный идентификатор для ссылки на шаблон."""
     return secrets.token_urlsafe(8)
 
 
 class Template(Base):
+    """Шаблон плашки: размер, фон, отступы, форматы и состояние сбора."""
+
     __tablename__ = "templates"
 
     id: Mapped[str] = mapped_column(String(11), primary_key=True, default=new_template_id)

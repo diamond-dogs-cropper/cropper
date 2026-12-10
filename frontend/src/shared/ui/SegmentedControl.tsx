@@ -24,7 +24,7 @@ export function SegmentedControl<T extends string>({
           <input
             checked={option.value === value}
             name={name}
-            onChange={() => onChange(option.value)}
+            onChange={() => { onChange(option.value) }}
             type="radio"
             value={option.value}
           />

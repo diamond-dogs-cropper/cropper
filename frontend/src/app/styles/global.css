@@ -1308,7 +1308,7 @@ legend.form-field__label {
   line-height: 21px;
 }
 
-.recipient-sidebar > p strong {
+.recipient-sidebar > :where(p) strong {
   font-weight: 500;
 }
 
@@ -2261,7 +2261,7 @@ legend.form-field__label {
   cursor: pointer;
 }
 
-.text-button:hover:not(:disabled) {
+.text-button:hover:where(:not(:disabled)) {
   text-decoration: underline;
 }
 
@@ -2706,12 +2706,12 @@ legend.form-field__label {
   gap: 8px 16px;
 }
 
-.recipient-workspace > :is(.recipient-warning, .recipient-notice) p {
+.recipient-workspace > :where(.recipient-warning, .recipient-notice) p {
   max-width: 520px;
   margin: 0;
 }
 
-.recipient-workspace > :is(.recipient-warning, .recipient-notice) .outline-button {
+.recipient-workspace > :where(.recipient-warning, .recipient-notice) .outline-button {
   min-height: 32px;
   padding: 0 12px;
   flex-shrink: 0;
@@ -3047,7 +3047,7 @@ legend.form-field__label {
   cursor: pointer;
 }
 
-.add-companies__preview label:hover {
+.add-companies__preview label:where(:hover) {
   background: var(--background);
 }
 

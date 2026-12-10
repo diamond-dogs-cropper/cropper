@@ -26,7 +26,11 @@ export function Component() {
     let isCurrent = true
 
     getTemplates()
-      .then(loaded => isCurrent && setState({ status: 'ready', templates: loaded }))
+      .then(loaded => {
+        if (isCurrent) {
+          setState({ status: 'ready', templates: loaded })
+        }
+      })
       .catch((error: unknown) => {
         if (!isCurrent) {
           return

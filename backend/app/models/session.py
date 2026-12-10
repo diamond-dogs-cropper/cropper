@@ -1,3 +1,5 @@
+"""Модель сессии входа."""
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -10,6 +12,8 @@ from app.models.user import User
 
 
 class UserSession(Base):
+    """Сессия организатора; в базе хранится только хеш токена."""
+
     __tablename__ = "sessions"
 
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)

@@ -1,4 +1,4 @@
-"""recipients
+"""Recipients.
 
 Revision ID: 4f1d2c7a9b3e
 Revises: 9e4bbbbe774a
@@ -17,6 +17,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    """Создаёт таблицу компаний."""
     op.create_table(
         "recipients",
         sa.Column("id", sa.String(length=16), nullable=False),
@@ -48,11 +49,10 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id", name=op.f("pk_recipients")),
         sa.UniqueConstraint("logo_id", name=op.f("uq_recipients_logo_id")),
     )
-    op.create_index(
-        op.f("ix_recipients_template_id"), "recipients", ["template_id"], unique=False
-    )
+    op.create_index(op.f("ix_recipients_template_id"), "recipients", ["template_id"], unique=False)
 
 
 def downgrade() -> None:
+    """Удаляет таблицу компаний."""
     op.drop_index(op.f("ix_recipients_template_id"), table_name="recipients")
     op.drop_table("recipients")

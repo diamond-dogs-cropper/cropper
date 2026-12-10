@@ -90,10 +90,10 @@ function snapToCenter(position: number, available: number, size: number): number
 function describeOffset(x: number, y: number): string {
   const parts = []
   if (x) {
-    parts.push(`${x > 0 ? '→' : '←'} ${Math.abs(x)} px`)
+    parts.push(`${x > 0 ? '→' : '←'} ${String(Math.abs(x))} px`)
   }
   if (y) {
-    parts.push(`${y > 0 ? '↓' : '↑'} ${Math.abs(y)} px`)
+    parts.push(`${y > 0 ? '↓' : '↑'} ${String(Math.abs(y))} px`)
   }
   return parts.length > 0 ? parts.join(', ') : 'по центру'
 }
@@ -140,8 +140,8 @@ function RecipientPageSkeleton() {
 
 export function Component() {
   const { templateId = '' } = useParams()
-  const [searchParams] = useSearchParams()
-  const recipientId = searchParams.get('r')
+  const [searchParameters] = useSearchParams()
+  const recipientId = searchParameters.get('r')
   const [result, setResult] = useState<LoadState | null>(null)
   const load: LoadState =
     result?.templateId === templateId ? result : { status: 'loading', templateId }
@@ -150,9 +150,11 @@ export function Component() {
     let isCurrent = true
 
     getPublicTemplate(templateId, recipientId)
-      .then(
-        template => isCurrent && setResult({ status: 'ready', template, templateId }),
-      )
+      .then(template => {
+        if (isCurrent) {
+          setResult({ status: 'ready', template, templateId })
+        }
+      })
       .catch((error: unknown) => {
         if (!isCurrent) {
           return
@@ -298,7 +300,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
       link.href = url
       link.download = getDownloadName(logo.fileName, template)
       link.click()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setTimeout(() => { URL.revokeObjectURL(url) }, 1000)
     } catch (error) {
       setExportError(error instanceof Error ? error.message : 'Не удалось подготовить файл')
     }
@@ -339,22 +341,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
     <div className="recipient-page">
       <RecipientHeader />
       <main className="recipient-main">
-        <header className="recipient-title">
-          <h1>{logo ? 'Разместите и отправьте логотип' : 'Загрузите логотип'}</h1>
-          <p className="recipient-title__meta">
-            {template.name}
-            {template.recipient?.company ? ` · для компании «${template.recipient.company}»` : ''} ·{' '}
-            {template.width} × {template.height} px · {getFormatLabel(template.output_format)}
-          </p>
-        </header>
-
-        {template.recipient?.logo_sent_at ? (
-          <p className="recipient-resend">
-            Вы уже прислали логотип{' '}
-            {sentDate.format(new Date(template.recipient.logo_sent_at))}. Новый файл заменит
-            прежний — организатор увидит только последний.
-          </p>
-        ) : null}
+        <RecipientTitle hasLogo={logo !== null} template={template} />
 
         {logo === null ? (
           <UploadStep
@@ -368,7 +355,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
           <CropStep
             crop={crop}
             logo={logo}
-            onApply={() => setIsCropping(false)}
+            onApply={() => { setIsCropping(false) }}
             onChange={setCrop}
             onReplace={replaceFile}
           />
@@ -384,9 +371,9 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
               isRemoved: cleaned !== null,
               isRemoving: isRemovingBackground,
               onRemove: () => void clearBackground(),
-              onRestore: () => setCleaned(null),
+              onRestore: () => { setCleaned(null) },
             }}
-            onCrop={() => setIsCropping(true)}
+            onCrop={() => { setIsCropping(true) }}
             onDownload={() => void download()}
             onReplace={replaceFile}
             onSend={company => void sending.send(company, preparePng)}
@@ -398,6 +385,29 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
         ) : null}
       </main>
     </div>
+  )
+}
+
+function RecipientTitle({ hasLogo, template }: Readonly<{ hasLogo: boolean; template: PublicTemplate }>) {
+  return (
+    <>
+      <header className="recipient-title">
+        <h1>{hasLogo ? 'Разместите и отправьте логотип' : 'Загрузите логотип'}</h1>
+        <p className="recipient-title__meta">
+          {template.name}
+          {template.recipient?.company ? ` · для компании «${template.recipient.company}»` : ''} ·{' '}
+          {template.width} × {template.height} px · {getFormatLabel(template.output_format)}
+        </p>
+      </header>
+
+      {template.recipient?.logo_sent_at ? (
+        <p className="recipient-resend">
+          Вы уже прислали логотип{' '}
+          {sentDate.format(new Date(template.recipient.logo_sent_at))}. Новый файл заменит
+          прежний — организатор увидит только последний.
+        </p>
+      ) : null}
+    </>
   )
 }
 
@@ -463,7 +473,7 @@ function UploadStep({ error, isPreparing, onSelect, template }: Readonly<UploadS
   }
   const handleDrop: DragEventHandler<HTMLLabelElement> = event => {
     event.preventDefault()
-    const file = event.dataTransfer.files[0]
+    const file = event.dataTransfer.files.item(0)
     if (file) {
       onSelect(file)
     }
@@ -480,7 +490,7 @@ function UploadStep({ error, isPreparing, onSelect, template }: Readonly<UploadS
           <label
             className={error ? 'recipient-dropzone recipient-dropzone--error' : 'recipient-dropzone'}
             htmlFor="recipient-logo"
-            onDragOver={event => event.preventDefault()}
+            onDragOver={event => { event.preventDefault() }}
             onDrop={handleDrop}
           >
             <input
@@ -634,15 +644,15 @@ function CropStep({ crop, logo, onApply, onChange, onReplace }: Readonly<CropSte
             onPointerUp={stopInteraction}
             ref={viewportRef}
             style={{
-              aspectRatio: `${logo.image.naturalWidth} / ${logo.image.naturalHeight}`,
-              width: `min(100%, ${Math.min(600, (340 * logo.image.naturalWidth) / logo.image.naturalHeight)}px)`,
+              aspectRatio: `${String(logo.image.naturalWidth)} / ${String(logo.image.naturalHeight)}`,
+              width: `min(100%, ${String(Math.min(600, (340 * logo.image.naturalWidth) / logo.image.naturalHeight))}px)`,
             }}
           >
             <img alt="Загруженный логотип" draggable={false} src={logo.url} />
             <div
               className="crop-editor__shade"
               style={{
-                clipPath: `polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${crop.x * 100}% ${crop.y * 100}%, ${crop.x * 100}% ${(crop.y + crop.height) * 100}%, ${(crop.x + crop.width) * 100}% ${(crop.y + crop.height) * 100}%, ${(crop.x + crop.width) * 100}% ${crop.y * 100}%, ${crop.x * 100}% ${crop.y * 100}%)`,
+                clipPath: `polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${String(crop.x * 100)}% ${String(crop.y * 100)}%, ${String(crop.x * 100)}% ${String((crop.y + crop.height) * 100)}%, ${String((crop.x + crop.width) * 100)}% ${String((crop.y + crop.height) * 100)}%, ${String((crop.x + crop.width) * 100)}% ${String(crop.y * 100)}%, ${String(crop.x * 100)}% ${String(crop.y * 100)}%)`,
               }}
             />
             <div
@@ -650,10 +660,10 @@ function CropStep({ crop, logo, onApply, onChange, onReplace }: Readonly<CropSte
               data-tour="frame"
               onPointerDown={beginInteraction('move')}
               style={{
-                height: `${crop.height * 100}%`,
-                left: `${crop.x * 100}%`,
-                top: `${crop.y * 100}%`,
-                width: `${crop.width * 100}%`,
+                height: `${String(crop.height * 100)}%`,
+                left: `${String(crop.x * 100)}%`,
+                top: `${String(crop.y * 100)}%`,
+                width: `${String(crop.width * 100)}%`,
               }}
             >
               {(['nw', 'ne', 'sw', 'se'] as const).map(corner => (
@@ -678,7 +688,7 @@ function CropStep({ crop, logo, onApply, onChange, onReplace }: Readonly<CropSte
         <button
           className="outline-button recipient-autocrop"
           data-tour="auto"
-          onClick={() => onChange(suggestCrop(logo.image))}
+          onClick={() => { onChange(suggestCrop(logo.image)) }}
           type="button"
         >
           Автообрезка
@@ -702,6 +712,43 @@ interface BackgroundControl {
   isRemoving: boolean
   onRemove: () => void
   onRestore: () => void
+}
+
+interface BackgroundNoticesProps {
+  background: BackgroundControl
+  hasBackground: boolean
+}
+
+function BackgroundNotices({ background, hasBackground }: Readonly<BackgroundNoticesProps>) {
+  return (
+    <>
+      {hasBackground ? (
+        <div className="recipient-warning">
+          <p>
+            У логотипа свой фон — на плашке будет виден прямоугольник. Можно убрать его
+            автоматически или загрузить PNG с прозрачным фоном или SVG.
+          </p>
+          <button
+            className="outline-button"
+            disabled={background.isRemoving}
+            onClick={background.onRemove}
+            type="button"
+          >
+            {background.isRemoving ? 'Убираем фон…' : 'Убрать фон'}
+          </button>
+        </div>
+      ) : null}
+      {background.isRemoved ? (
+        <div className="recipient-notice">
+          <p>Фон убран. Проверьте края логотипа на плашке.</p>
+          <button className="outline-button" onClick={background.onRestore} type="button">
+            Вернуть фон
+          </button>
+        </div>
+      ) : null}
+      {background.error ? <p className="recipient-error" role="alert">{background.error}</p> : null}
+    </>
+  )
 }
 
 interface PlacementStepProps {
@@ -733,11 +780,11 @@ function PlacementGuides({ offsetX, offsetY, template }: Readonly<PlacementGuide
     <>
       <div
         className={`placement-plate__guide placement-plate__guide--vertical${offsetX ? '' : ' placement-plate__guide--centered'}`}
-        style={{ left: `${(centerX / template.width) * 100}%` }}
+        style={{ left: `${String((centerX / template.width) * 100)}%` }}
       />
       <div
         className={`placement-plate__guide placement-plate__guide--horizontal${offsetY ? '' : ' placement-plate__guide--centered'}`}
-        style={{ top: `${(centerY / template.height) * 100}%` }}
+        style={{ top: `${String((centerY / template.height) * 100)}%` }}
       />
     </>
   )
@@ -815,7 +862,7 @@ function PlacementStep({
           <div>
             <button data-tour="crop" onClick={onCrop} type="button">Обрезать</button>
             <button onClick={onReplace} type="button">Заменить файл</button>
-            <button onClick={() => setTourRun(tourRun + 1)} type="button">Подсказки</button>
+            <button onClick={() => { setTourRun(tourRun + 1) }} type="button">Подсказки</button>
           </div>
         </div>
         <div className="recipient-stage recipient-stage--placement">
@@ -828,18 +875,18 @@ function PlacementStep({
             onPointerUp={stopDragging}
             ref={plateRef}
             style={{
-              aspectRatio: `${template.width} / ${template.height}`,
-              width: `min(100%, ${Math.round(Math.min(600, (380 * template.width) / template.height))}px)`,
+              aspectRatio: `${String(template.width)} / ${String(template.height)}`,
+              width: `min(100%, ${String(Math.round(Math.min(600, (380 * template.width) / template.height)))}px)`,
             }}
           >
             <LogoCanvas crop={crop} logo={logo} placement={placement} template={template} />
             <div
               className="placement-plate__safe-area"
               style={{
-                bottom: `${(template.padding_bottom / template.height) * 100}%`,
-                left: `${(template.padding_left / template.width) * 100}%`,
-                right: `${(template.padding_right / template.width) * 100}%`,
-                top: `${(template.padding_top / template.height) * 100}%`,
+                bottom: `${String((template.padding_bottom / template.height) * 100)}%`,
+                left: `${String((template.padding_left / template.width) * 100)}%`,
+                right: `${String((template.padding_right / template.width) * 100)}%`,
+                top: `${String((template.padding_top / template.height) * 100)}%`,
               }}
             />
             {isDragging ? <PlacementGuides offsetX={offsetX} offsetY={offsetY} template={template} /> : null}
@@ -851,12 +898,12 @@ function PlacementStep({
             id="logo-scale"
             max="100"
             min="20"
-            onChange={event => onChange({ ...placement, scale: Number(event.target.value) })}
+            onChange={event => { onChange({ ...placement, scale: Number(event.target.value) }) }}
             type="range"
             value={placement.scale}
           />
           <output htmlFor="logo-scale">{placement.scale} %</output>
-          <button className="outline-button" onClick={() => onChange({ ...placement, x: 0.5, y: 0.5 })} type="button">
+          <button className="outline-button" onClick={() => { onChange({ ...placement, x: 0.5, y: 0.5 }) }} type="button">
             Центрировать
           </button>
           <span>{describeOffset(offsetX, offsetY)}</span>
@@ -870,31 +917,7 @@ function PlacementStep({
             покрупнее или оставьте этот.
           </p>
         ) : null}
-        {hasBackground ? (
-          <div className="recipient-warning">
-            <p>
-              У логотипа свой фон — на плашке будет виден прямоугольник. Можно убрать его
-              автоматически или загрузить PNG с прозрачным фоном или SVG.
-            </p>
-            <button
-              className="outline-button"
-              disabled={background.isRemoving}
-              onClick={background.onRemove}
-              type="button"
-            >
-              {background.isRemoving ? 'Убираем фон…' : 'Убрать фон'}
-            </button>
-          </div>
-        ) : null}
-        {background.isRemoved ? (
-          <div className="recipient-notice">
-            <p>Фон убран. Проверьте края логотипа на плашке.</p>
-            <button className="outline-button" onClick={background.onRestore} type="button">
-              Вернуть фон
-            </button>
-          </div>
-        ) : null}
-        {background.error ? <p className="recipient-error" role="alert">{background.error}</p> : null}
+        <BackgroundNotices background={background} hasBackground={hasBackground} />
       </section>
 
       <Tour
@@ -951,7 +974,7 @@ function SendForm(props: Readonly<SendFormProps>) {
           id="company"
           maxLength={100}
           name="company"
-          onChange={event => setCompany(event.target.value)}
+          onChange={event => { setCompany(event.target.value) }}
           placeholder="ООО «Ромашка»"
           value={company}
         />

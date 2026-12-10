@@ -33,7 +33,7 @@ export function Component() {
 
     try {
       await register({ email: readField(formData, 'email'), password })
-      navigate(routePaths.templates, { replace: true, viewTransition: true })
+      void navigate(routePaths.templates, { replace: true, viewTransition: true })
     } catch (registerError) {
       setError(getAuthErrorMessage(registerError))
       setIsPending(false)
@@ -45,7 +45,7 @@ export function Component() {
       <div className="auth-card auth-card--register">
         <h1 id="register-title">Создайте аккаунт</h1>
         <p className="auth-card__lead">
-          Один аккаунт для создания шаблонов и подготовки логотипов.
+          В одном аккаунте вы создаёте шаблоны и готовите логотипы.
         </p>
         <form className="auth-form" onSubmit={event => void handleSubmit(event)}>
           <label className="field" htmlFor="register-email">
@@ -89,7 +89,7 @@ export function Component() {
         </p>
       </div>
       <p className="auth-page__note">
-        Для подготовки логотипа по ссылке организатора<br />регистрация не требуется.
+        Чтобы подготовить логотип по ссылке организатора,<br />регистрироваться не нужно.
       </p>
     </section>
   )

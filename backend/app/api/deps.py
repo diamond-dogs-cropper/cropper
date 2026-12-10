@@ -1,3 +1,5 @@
+"""Общие зависимости эндпоинтов: сессия БД и текущий пользователь."""
+
 from typing import Annotated
 
 from fastapi import Cookie, Depends
@@ -17,6 +19,7 @@ def current_user(
     db: DbSession,
     session: Annotated[str | None, Cookie()] = None,
 ) -> User:
+    """Находит организатора по cookie сессии, иначе отвечает 401."""
     user = auth.find_user(db, session) if session else None
     if user is None:
         raise AppError(401, "not_authenticated", "Нужно войти в кабинет")

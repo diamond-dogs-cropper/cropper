@@ -1,4 +1,4 @@
-"""${message}
+"""${message}.
 
 Revision ID: ${up_revision}
 Revises: ${down_revision | comma,n}
@@ -17,8 +17,10 @@ depends_on: str | Sequence[str] | None = ${repr(depends_on)}
 
 
 def upgrade() -> None:
+    """Применяет ревизию."""
     ${upgrades if upgrades else "pass"}
 
 
 def downgrade() -> None:
+    """Откатывает ревизию."""
     ${downgrades if downgrades else "pass"}

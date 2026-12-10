@@ -10,7 +10,7 @@ export interface ParsedCompany {
   line: number
 }
 
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@][^\s@.]*\.[^\s@]+$/
 const MAX_COMPANY_LENGTH = 100
 const shortDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' })
 
@@ -67,7 +67,7 @@ export function isSimilarCompany(a: string, b: string): boolean {
 }
 
 export function getCompanyName(recipient: Recipient): string {
-  return recipient.company || recipient.email || 'Без названия'
+  return recipient.company || (recipient.email ?? '') || 'Без названия'
 }
 
 export function getRecipientLink(templateId: string, recipientId: string): string {
@@ -75,7 +75,7 @@ export function getRecipientLink(templateId: string, recipientId: string): strin
 }
 
 function companyKey(company: string, email: string | null): string {
-  return (company || email || '').toLowerCase().replaceAll(/\s+/g, ' ').trim()
+  return (company || (email ?? '')).toLowerCase().replaceAll(/\s+/g, ' ').trim()
 }
 
 function splitLine(line: string): string[] {
@@ -94,17 +94,17 @@ export function parseCompanyList(text: string, existing: Recipient[]): ParsedCom
   const seen = new Set(existing.map(item => companyKey(item.company, item.email)))
   const parsed: ParsedCompany[] = []
 
-  text.split(/\r?\n/).forEach((line, index) => {
-    const cells = splitLine(line).map(cell => cell.trim()).filter(Boolean)
+  for (const [line, row] of text.split(/\r?\n/).entries()) {
+    const cells = splitLine(row).map(cell => cell.trim()).filter(Boolean)
     const email = cells.find(cell => EMAIL_PATTERN.test(cell)) ?? null
     const company = (cells.find(cell => cell !== email) ?? '').slice(0, MAX_COMPANY_LENGTH)
-    if (!company && !email) {
-      return
+    if (company || email) {
+      const key = companyKey(company, email)
+      const duplicate = seen.has(key)
+      parsed.push({ company, duplicate, email, line })
+      seen.add(key)
     }
-    const key = companyKey(company, email)
-    parsed.push({ company, duplicate: seen.has(key), email, line: index })
-    seen.add(key)
-  })
+  }
 
   return parsed
 }
@@ -118,5 +118,5 @@ const companyWords: Record<string, string> = {
 }
 
 export function formatCompanyCount(count: number): string {
-  return `${count} ${companyWords[pluralRules.select(count)]}`
+  return `${String(count)} ${companyWords[pluralRules.select(count)]}`
 }

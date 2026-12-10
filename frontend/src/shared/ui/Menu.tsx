@@ -18,7 +18,7 @@ interface MenuProps {
 export function Menu({ items, label, tooltip }: Readonly<MenuProps>) {
   const [isOpen, setIsOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const close = useCallback(() => setIsOpen(false), [])
+  const close = useCallback(() => { setIsOpen(false) }, [])
 
   useDismiss(ref, isOpen, close)
 
@@ -30,7 +30,7 @@ export function Menu({ items, label, tooltip }: Readonly<MenuProps>) {
         className={isOpen ? 'menu__toggle--open' : undefined}
         data-tooltip={tooltip}
         label={label}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => { setIsOpen(!isOpen) }}
       >
         <MoreIcon />
       </IconButton>

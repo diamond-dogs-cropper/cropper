@@ -18,7 +18,7 @@ export function describeUploadFormats(formats: Template['upload_formats']): stri
     return labels[0]
   }
 
-  return `${labels.slice(0, -1).join(', ')} или ${labels.at(-1)}`
+  return `${labels.slice(0, -1).join(', ')} или ${labels.at(-1) ?? ''}`
 }
 
 export function describePadding(template: Template): string {
@@ -26,10 +26,10 @@ export function describePadding(template: Template): string {
     template
 
   if (top === right && top === bottom && top === left) {
-    return `${top}\u00A0px со всех сторон`
+    return `${String(top)}\u00A0px со всех сторон`
   }
 
-  return `сверху ${top}, справа ${right}, снизу ${bottom}, слева ${left}\u00A0px`
+  return `сверху ${String(top)}, справа ${String(right)}, снизу ${String(bottom)}, слева ${String(left)}\u00A0px`
 }
 
 export function getTemplateLink(id: string): string {
@@ -48,7 +48,7 @@ export function describeRowSummary(template: Template): string {
   const { padding_right: right, padding_top: top } = template
   const background = describeBackgroundShort(template.background_color)
   const isUniform = top === right && top === bottom && top === left
-  const padding = isUniform ? `${top} px` : `${top}/${right}/${bottom}/${left} px`
+  const padding = isUniform ? `${String(top)} px` : `${String(top)}/${String(right)}/${String(bottom)}/${String(left)} px`
 
   return `${background} · отступы ${padding}`
 }
@@ -85,5 +85,5 @@ const templateWords: Record<string, string> = {
 }
 
 export function formatTemplateCount(count: number): string {
-  return `${count} ${templateWords[pluralRules.select(count)]}`
+  return `${String(count)} ${templateWords[pluralRules.select(count)]}`
 }

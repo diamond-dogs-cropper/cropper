@@ -1,3 +1,5 @@
+"""Базовый класс моделей и правила имён ограничений."""
+
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
 
@@ -11,4 +13,6 @@ naming_convention = {
 
 
 class Base(DeclarativeBase):
+    """Базовый класс моделей SQLAlchemy."""
+
     metadata = MetaData(naming_convention=naming_convention)

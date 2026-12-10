@@ -1,3 +1,5 @@
+"""Сохранение, выдача и удаление логотипов."""
+
 import io
 import re
 import zipfile
@@ -16,6 +18,7 @@ MAX_PNG_BYTES = 10 * 1024 * 1024
 def save_png(
     db: Session, template: Template, company: str, data: bytes, recipient: Recipient | None
 ) -> Logo:
+    """Проверяет PNG и размер, сохраняет файл и ставит его компании вместо прежнего."""
     if not template.is_open:
         raise AppError(409, "collection_closed", "Сбор логотипов по этой ссылке закрыт")
 
@@ -43,11 +46,13 @@ def save_png(
 
 
 def list_for(db: Session, template: Template) -> list[Logo]:
+    """Логотипы шаблона, новые сверху."""
     query = select(Logo).where(Logo.template_id == template.id)
     return list(db.scalars(query.order_by(Logo.created_at.desc())))
 
 
 def get(db: Session, template: Template, logo_id: str) -> Logo:
+    """Логотип шаблона или ошибка 404."""
     logo = db.get(Logo, logo_id)
     if logo is None or logo.template_id != template.id:
         raise AppError(404, "logo_not_found", "Логотип не найден")
@@ -55,6 +60,7 @@ def get(db: Session, template: Template, logo_id: str) -> Logo:
 
 
 def list_names(db: Session, template: Template) -> dict[str, str]:
+    """Названия компаний для логотипов, привязанных к списку."""
     query = select(Recipient.logo_id, Recipient.company).where(
         Recipient.template_id == template.id, Recipient.company != ""
     )
@@ -62,17 +68,20 @@ def list_names(db: Session, template: Template) -> dict[str, str]:
 
 
 def file_name(company: str, template: Template) -> str:
+    """Имя файла по названию компании без запрещённых символов."""
     safe = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", company).strip(". ") or "logo"
     return f"{safe}.{template.output_format}"
 
 
 def read_file(logo: Logo, template: Template) -> bytes:
+    """Логотип из хранилища в формате шаблона."""
     data = get_logo(template.id, logo.id)
     return images.convert(data, template.output_format, template.background_color)
 
 
 def build_archive(db: Session, template: Template) -> bytes:
-    # shortcut: архив собирается в памяти, при сотнях логотипов перейти на потоковую выдачу
+    # Архив собирается в памяти. При сотнях логотипов лучше перейти на потоковую выдачу.
+    """ZIP со всеми логотипами шаблона; повторы имён получают номер."""
     archive = io.BytesIO()
     used: set[str] = set()
     names = list_names(db, template)
@@ -90,6 +99,7 @@ def build_archive(db: Session, template: Template) -> bytes:
 
 
 def delete(db: Session, template: Template, logo: Logo) -> None:
+    """Удаляет логотип из хранилища и базы."""
     delete_logo(template.id, logo.id)
     db.delete(logo)
     db.commit()

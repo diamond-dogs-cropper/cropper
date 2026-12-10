@@ -15,7 +15,7 @@ export function useConfirm() {
 
   const confirm = useCallback(
     (options: ConfirmOptions) =>
-      new Promise<boolean>(resolve => setRequest({ ...options, resolve })),
+      new Promise<boolean>(resolve => { setRequest({ ...options, resolve }) }),
     [],
   )
 
@@ -25,15 +25,15 @@ export function useConfirm() {
   }
 
   const dialog = request ? (
-    <Dialog onClose={() => finish(false)} title={request.title}>
+    <Dialog onClose={() => { finish(false) }} title={request.title}>
       <p className="confirm-dialog__message">{request.message}</p>
       <div className="dialog__actions">
-        <button className="outline-button" onClick={() => finish(false)} type="button">
+        <button className="outline-button" onClick={() => { finish(false) }} type="button">
           Отмена
         </button>
         <button
           className={request.tone === 'danger' ? 'primary-button primary-button--danger' : 'primary-button'}
-          onClick={() => finish(true)}
+          onClick={() => { finish(true) }}
           type="button"
         >
           {request.action}

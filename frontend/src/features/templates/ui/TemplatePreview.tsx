@@ -10,7 +10,7 @@ interface TemplatePreviewProps {
 }
 
 function percent(part: number, whole: number): string {
-  return `${(part / whole) * 100}%`
+  return `${String((part / whole) * 100)}%`
 }
 
 export function TemplatePreview({ outputFormat, plate }: Readonly<TemplatePreviewProps>) {
@@ -29,9 +29,9 @@ export function TemplatePreview({ outputFormat, plate }: Readonly<TemplatePrevie
           <div
             className={plate.background === null ? 'plate plate--transparent' : 'plate'}
             style={{
-              aspectRatio: `${plate.width} / ${plate.height}`,
+              aspectRatio: `${String(plate.width)} / ${String(plate.height)}`,
               background: plate.background ?? undefined,
-              width: `min(100%, ${(plate.width * Math.min(1, AREA.width / plate.width, AREA.height / plate.height))}px)`,
+              width: `min(100%, ${(String(plate.width * Math.min(1, AREA.width / plate.width, AREA.height / plate.height)))}px)`,
             }}
           >
             <div
