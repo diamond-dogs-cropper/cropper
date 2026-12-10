@@ -13,7 +13,8 @@ uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
-`/api/health` проверяет базу и хранилище, Swagger на `/api/docs`, ReDoc на `/api/redoc`.
+`/api/health` проверяет базу и хранилище. Swagger (`/api/docs`) и ReDoc (`/api/redoc`) включаются
+`API_DOCS=true` — в `.env.example` включено, на проде выключено.
 
 ## Настройки
 

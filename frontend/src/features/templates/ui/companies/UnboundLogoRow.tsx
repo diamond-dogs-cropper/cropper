@@ -1,6 +1,6 @@
 import { IconButton } from '../../../../shared/ui/IconButton'
 import { DownloadIcon, TrashIcon } from '../../../../shared/ui/icons'
-import { getLogoUrl } from '../../api/templatesApi'
+import { getLogoPreviewUrl, getLogoUrl } from '../../api/templatesApi'
 import { formatReceivedAt, getFormatLabel } from '../../lib/templateText'
 import type { Logo, Recipient, Template } from '../../model/templates.types'
 import { BindPicker } from './BindPicker'
@@ -26,7 +26,7 @@ export function UnboundLogoRow(props: Readonly<UnboundLogoRowProps>) {
           alt={`Логотип ${logo.company}`}
           className="checkerboard"
           loading="lazy"
-          src={url}
+          src={getLogoPreviewUrl(template.id, logo.id)}
           style={{ aspectRatio: `${String(template.width)} / ${String(template.height)}` }}
         />
       </div>

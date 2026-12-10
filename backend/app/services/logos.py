@@ -3,6 +3,7 @@
 import io
 import re
 import zipfile
+from collections.abc import Buffer, Iterator
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -70,29 +71,67 @@ def file_name(company: str, template: Template) -> str:
     return f"{safe}.{template.output_format}"
 
 
+def read_original(logo: Logo, template: Template) -> bytes:
+    """Сохранённый PNG логотипа без конвертации."""
+    return get_logo(template.id, logo.id)
+
+
 def read_file(logo: Logo, template: Template) -> bytes:
     """Логотип из хранилища в формате шаблона."""
-    data = get_logo(template.id, logo.id)
+    data = read_original(logo, template)
     return images.convert(data, template.output_format, template.background_color)
 
 
-def build_archive(db: Session, template: Template) -> bytes:
-    # Архив собирается в памяти. При сотнях логотипов лучше перейти на потоковую выдачу.
-    """ZIP со всеми логотипами шаблона; повторы имён получают номер."""
-    archive = io.BytesIO()
+def archive_entries(db: Session, template: Template) -> list[tuple[str, Logo]]:
+    """Логотипы шаблона с именами файлов в архиве; повторы имён получают номер."""
     used: set[str] = set()
     names = list_names(db, template)
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_STORED) as output:
-        for logo in list_for(db, template):
-            name = file_name(names.get(logo.id, logo.company), template)
-            stem, extension = name.rsplit(".", 1)
-            number = 1
-            while name in used:
-                number += 1
-                name = f"{stem} ({number}).{extension}"
-            used.add(name)
+    entries: list[tuple[str, Logo]] = []
+    for logo in list_for(db, template):
+        name = file_name(names.get(logo.id, logo.company), template)
+        stem, extension = name.rsplit(".", 1)
+        number = 1
+        while name in used:
+            number += 1
+            name = f"{stem} ({number}).{extension}"
+        used.add(name)
+        entries.append((name, logo))
+    return entries
+
+
+class ChunkSink(io.RawIOBase):
+    """Поток только для записи: копит байты ZIP, пока их не заберут."""
+
+    def __init__(self) -> None:
+        """Начинает с пустого буфера."""
+        super().__init__()
+        self.parts: list[bytes] = []
+
+    def writable(self) -> bool:
+        """В поток можно писать."""
+        return True
+
+    def write(self, b: Buffer) -> int:
+        """Запоминает записанный кусок."""
+        chunk = bytes(b)
+        self.parts.append(chunk)
+        return len(chunk)
+
+    def take(self) -> bytes:
+        """Отдаёт накопленные байты и очищает буфер."""
+        data = b"".join(self.parts)
+        self.parts.clear()
+        return data
+
+
+def stream_archive(entries: list[tuple[str, Logo]], template: Template) -> Iterator[bytes]:
+    """ZIP кусками по одному логотипу: в памяти только текущий файл, а не весь архив."""
+    sink = ChunkSink()
+    with zipfile.ZipFile(sink, "w", zipfile.ZIP_STORED) as output:
+        for name, logo in entries:
             output.writestr(name, read_file(logo, template))
-    return archive.getvalue()
+            yield sink.take()
+    yield sink.take()
 
 
 def delete(db: Session, template: Template, logo: Logo) -> None:

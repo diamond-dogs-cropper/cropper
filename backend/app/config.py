@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     minio_secure: bool = False
     session_lifetime_days: int = 30
     session_cookie_secure: bool = False
+    api_docs: bool = False
     public_url: str = "http://localhost"
     mail_host: str = "smtp.resend.com"
     mail_port: int = 2465

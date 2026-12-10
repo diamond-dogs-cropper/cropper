@@ -1,7 +1,7 @@
 import { IconButton } from '../../../../shared/ui/IconButton'
 import { CheckIcon, DownloadIcon, LinkIcon } from '../../../../shared/ui/icons'
 import { Menu, type MenuItem } from '../../../../shared/ui/Menu'
-import { getLogoUrl } from '../../api/templatesApi'
+import { getLogoPreviewUrl, getLogoUrl } from '../../api/templatesApi'
 import {
   describeState,
   getCompanyName,
@@ -59,7 +59,7 @@ function RowThumb({ recipient, template }: Readonly<{ recipient: Recipient; temp
         alt={`Логотип ${getCompanyName(recipient)}`}
         className="checkerboard"
         loading="lazy"
-        src={getLogoUrl(template.id, recipient.logo.id)}
+        src={getLogoPreviewUrl(template.id, recipient.logo.id)}
         style={{ aspectRatio: `${String(template.width)} / ${String(template.height)}` }}
       />
     )

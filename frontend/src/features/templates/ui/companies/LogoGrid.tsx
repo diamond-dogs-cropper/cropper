@@ -1,6 +1,6 @@
 import { IconButton } from '../../../../shared/ui/IconButton'
 import { DownloadIcon, TrashIcon } from '../../../../shared/ui/icons'
-import { getLogoUrl } from '../../api/templatesApi'
+import { getLogoPreviewUrl, getLogoUrl } from '../../api/templatesApi'
 import { formatReceivedAt, getFormatLabel } from '../../lib/templateText'
 import type { Logo, Template } from '../../model/templates.types'
 
@@ -27,7 +27,7 @@ export function LogoGrid({ logos, names, onDelete, pendingId, template }: Readon
                 alt={`Логотип компании ${company}`}
                 className="checkerboard"
                 loading="lazy"
-                src={url}
+                src={getLogoPreviewUrl(template.id, logo.id)}
                 style={{ aspectRatio: `${String(template.width)} / ${String(template.height)}` }}
               />
             </div>
