@@ -4,6 +4,10 @@ import type { Logo, Recipient, Template, TemplateInput } from '../model/template
 const TEMPLATES_URL = '/api/templates'
 let templatesSnapshot: Template[] | null = null
 
+export function templateUrl(id: string): string {
+  return `${TEMPLATES_URL}/${encodeURIComponent(id)}`
+}
+
 function updateSnapshot(template: Template) {
   if (!templatesSnapshot) {
     return
@@ -39,30 +43,30 @@ export function clearTemplatesSnapshot() {
 }
 
 export function getTemplate(id: string): Promise<Template> {
-  return apiRequest<Template>(`${TEMPLATES_URL}/${id}`)
+  return apiRequest<Template>(templateUrl(id))
 }
 
 export function getLogos(templateId: string): Promise<Logo[]> {
-  return apiRequest<Logo[]>(`${TEMPLATES_URL}/${templateId}/logos`)
+  return apiRequest<Logo[]>(`${templateUrl(templateId)}/logos`)
 }
 
 export function deleteLogo(templateId: string, logoId: string): Promise<void> {
-  return apiRequest<undefined>(`${TEMPLATES_URL}/${templateId}/logos/${logoId}`, { method: 'DELETE' })
+  return apiRequest<undefined>(`${templateUrl(templateId)}/logos/${logoId}`, { method: 'DELETE' })
 }
 
 export function getLogoUrl(templateId: string, logoId: string): string {
-  return `${TEMPLATES_URL}/${templateId}/logos/${logoId}/file`
+  return `${templateUrl(templateId)}/logos/${logoId}/file`
 }
 
 export function getArchiveUrl(templateId: string): string {
-  return `${TEMPLATES_URL}/${templateId}/logos/archive`
+  return `${templateUrl(templateId)}/logos/archive`
 }
 
 async function patchTemplate(
   id: string,
   changes: Partial<Pick<Template, 'is_open' | 'notify'>>,
 ): Promise<Template> {
-  const template = await apiRequest<Template>(`${TEMPLATES_URL}/${id}`, {
+  const template = await apiRequest<Template>(templateUrl(id), {
     body: JSON.stringify(changes),
     method: 'PATCH',
   })
@@ -79,14 +83,14 @@ export function setTemplateNotify(id: string, notify: boolean): Promise<Template
 }
 
 export async function deleteTemplate(id: string): Promise<void> {
-  await apiRequest<undefined>(`${TEMPLATES_URL}/${id}`, { method: 'DELETE' })
+  await apiRequest<undefined>(templateUrl(id), { method: 'DELETE' })
   if (templatesSnapshot) {
     templatesSnapshot = templatesSnapshot.filter(template => template.id !== id)
   }
 }
 
 export function sendInvite(templateId: string, email: string): Promise<Recipient> {
-  return apiRequest<Recipient>(`${TEMPLATES_URL}/${templateId}/invites`, {
+  return apiRequest<Recipient>(`${templateUrl(templateId)}/invites`, {
     body: JSON.stringify({ email }),
     method: 'POST',
   })

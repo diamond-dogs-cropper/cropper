@@ -6,9 +6,10 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.schemas.logo import LogoOut
+from app.schemas.text import SINGLE_LINE
 
 Mark = Literal["done", "skip"]
-CompanyName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)]
+CompanyName = Annotated[str, SINGLE_LINE, StringConstraints(max_length=100)]
 Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 # Та же простая проверка, что и на фронтенде: строгий EmailStr отклонял бы весь вставленный список
 # из-за одного необычного адреса. Несуществующий адрес выяснится при отправке письма.

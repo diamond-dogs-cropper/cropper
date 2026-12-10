@@ -9,7 +9,7 @@ function withRecipient(parameters: Record<string, string>, recipientId: string |
 
 export function getPublicTemplate(id: string, recipientId: string | null): Promise<PublicTemplate> {
   const query = withRecipient({}, recipientId)
-  return apiRequest<PublicTemplate>(`${PUBLIC_TEMPLATES_URL}/${id}?${query}`)
+  return apiRequest<PublicTemplate>(`${PUBLIC_TEMPLATES_URL}/${encodeURIComponent(id)}?${query}`)
 }
 
 export function uploadLogo(
@@ -20,7 +20,7 @@ export function uploadLogo(
 ): Promise<Logo> {
   const query = withRecipient({ company }, recipientId)
 
-  return apiRequest<Logo>(`${PUBLIC_TEMPLATES_URL}/${templateId}/logos?${query}`, {
+  return apiRequest<Logo>(`${PUBLIC_TEMPLATES_URL}/${encodeURIComponent(templateId)}/logos?${query}`, {
     body: png,
     headers: { 'Content-Type': 'image/png' },
     method: 'POST',

@@ -10,11 +10,12 @@ from app.errors import AppError
 from app.models import Recipient, Template
 from app.schemas.logo import LogoOut
 from app.schemas.template import PublicTemplateOut, RecipientInfo
+from app.schemas.text import SINGLE_LINE
 from app.services import logos, notifications, recipients, templates
 
 router = APIRouter(prefix="/public/templates", tags=["public"])
 
-Company = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Company = Annotated[str, SINGLE_LINE, StringConstraints(min_length=1, max_length=100)]
 
 
 def too_large() -> AppError:

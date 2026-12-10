@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -18,12 +19,13 @@ password_hasher = PasswordHasher()
 
 def register(db: Session, email: str, password: str) -> User:
     """Создаёт организатора; занятая почта даёт ошибку 409."""
-    email = email.lower()
-    if db.scalar(select(User).where(User.email == email)):
-        raise AppError(409, "email_taken", "Пользователь с такой почтой уже есть")
-    user = User(email=email, password_hash=password_hasher.hash(password))
+    user = User(email=email.lower(), password_hash=password_hasher.hash(password))
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise AppError(409, "email_taken", "Пользователь с такой почтой уже есть") from error
     return user
 
 
