@@ -58,6 +58,10 @@ export function getLogoUrl(templateId: string, logoId: string): string {
   return `${templateUrl(templateId)}/logos/${logoId}/file`
 }
 
+export function getLogoPreviewUrl(templateId: string, logoId: string): string {
+  return `${templateUrl(templateId)}/logos/${logoId}/preview`
+}
+
 export function getArchiveUrl(templateId: string): string {
   return `${templateUrl(templateId)}/logos/archive`
 }

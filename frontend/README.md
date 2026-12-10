@@ -27,7 +27,7 @@ Open the URL printed by Vite (normally `http://localhost:5173`). During developm
 Useful backend URLs:
 
 - Health check: `http://localhost:8000/api/health`
-- Swagger UI: `http://localhost:8000/api/docs`
+- Swagger UI: `http://localhost:8000/api/docs` (enabled by `API_DOCS=true` in `backend/.env`)
 
 Stop the backend services from the repository root:
 

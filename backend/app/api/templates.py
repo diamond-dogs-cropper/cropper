@@ -1,8 +1,10 @@
 """Эндпоинты кабинета: шаблоны, компании и логотипы организатора."""
 
+from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Header, Response
+from fastapi.responses import StreamingResponse
 
 from app.api.deps import CurrentUser, DbSession
 from app.models import Logo, Template
@@ -21,10 +23,14 @@ from app.services import images, logos, recipients, templates
 router = APIRouter(prefix="/templates", tags=["templates"])
 
 
+def disposition(name: str) -> dict[str, str]:
+    """Заголовок, чтобы браузер сохранил ответ файлом под заданным именем."""
+    return {"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"}
+
+
 def attachment(data: bytes, media_type: str, name: str) -> Response:
     """Ответ с файлом для скачивания под заданным именем."""
-    disposition = f"attachment; filename*=UTF-8''{quote(name)}"
-    return Response(data, media_type=media_type, headers={"Content-Disposition": disposition})
+    return Response(data, media_type=media_type, headers=disposition(name))
 
 
 def logo_file(logo: Logo, template: Template, company: str) -> Response:
@@ -133,10 +139,14 @@ def list_logos(template_id: str, user: CurrentUser, db: DbSession) -> list[LogoO
 
 
 @router.get("/{template_id}/logos/archive")
-def download_archive(template_id: str, user: CurrentUser, db: DbSession) -> Response:
-    """Все логотипы шаблона одним ZIP-архивом."""
+def download_archive(template_id: str, user: CurrentUser, db: DbSession) -> StreamingResponse:
+    """Все логотипы шаблона одним ZIP-архивом, который отдаётся по мере сборки."""
     template = templates.get_owned(db, user, template_id)
-    return attachment(logos.build_archive(db, template), "application/zip", f"{template.name}.zip")
+    # Список берём из базы сейчас: архив собирается после выхода из обработчика, без сессии базы.
+    chunks = logos.stream_archive(logos.archive_entries(db, template), template)
+    return StreamingResponse(
+        chunks, media_type="application/zip", headers=disposition(f"{template.name}.zip")
+    )
 
 
 @router.get("/{template_id}/logos/{logo_id}/file")
@@ -145,6 +155,25 @@ def download_logo(template_id: str, logo_id: str, user: CurrentUser, db: DbSessi
     template = templates.get_owned(db, user, template_id)
     logo = logos.get(db, template, logo_id)
     return logo_file(logo, template, logos.list_names(db, template).get(logo.id, logo.company))
+
+
+@router.get("/{template_id}/logos/{logo_id}/preview")
+def preview_logo(
+    template_id: str,
+    logo_id: str,
+    user: CurrentUser,
+    db: DbSession,
+    if_none_match: Annotated[str | None, Header()] = None,
+) -> Response:
+    """Миниатюра — сохранённый PNG без конвертации; повторно браузер получает 304."""
+    template = templates.get_owned(db, user, template_id)
+    logo = logos.get(db, template, logo_id)
+    # Файл логотипа не меняется (замена — новый id), поэтому id годится как ETag. no-cache: кеш
+    # каждый раз сверяется с сервером, и после выхода из кабинета картинку без входа не получить.
+    headers = {"Cache-Control": "private, no-cache", "ETag": f'"{logo.id}"'}
+    if if_none_match == headers["ETag"]:
+        return Response(status_code=304, headers=headers)
+    return Response(logos.read_original(logo, template), media_type="image/png", headers=headers)
 
 
 @router.delete("/{template_id}/logos/{logo_id}", status_code=204)
