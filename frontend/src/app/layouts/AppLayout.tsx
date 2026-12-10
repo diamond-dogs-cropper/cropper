@@ -18,7 +18,7 @@ export function AppLayout() {
 
     try {
       await logout()
-      navigate(routePaths.home, { replace: true, viewTransition: true })
+      void navigate(routePaths.home, { replace: true, viewTransition: true })
     } catch (logoutError) {
       setError(getAuthErrorMessage(logoutError))
       setIsPending(false)

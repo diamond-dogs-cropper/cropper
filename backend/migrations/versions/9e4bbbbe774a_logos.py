@@ -1,4 +1,4 @@
-"""logos
+"""Logos.
 
 Revision ID: 9e4bbbbe774a
 Revises: 9c85094c45d9
@@ -17,6 +17,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    """Создаёт таблицу логотипов."""
     op.create_table(
         "logos",
         sa.Column("id", sa.String(length=16), nullable=False),
@@ -41,5 +42,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    """Удаляет таблицу логотипов."""
     op.drop_index(op.f("ix_logos_template_id"), table_name="logos")
     op.drop_table("logos")

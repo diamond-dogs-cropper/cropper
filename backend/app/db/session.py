@@ -1,3 +1,5 @@
+"""Движок и фабрика сессий SQLAlchemy."""
+
 from collections.abc import Iterator
 
 from sqlalchemy import create_engine
@@ -12,5 +14,6 @@ session_factory = sessionmaker(engine, expire_on_commit=False)
 
 
 def get_session() -> Iterator[Session]:
+    """Сессия БД на время одного запроса."""
     with session_factory() as session:
         yield session

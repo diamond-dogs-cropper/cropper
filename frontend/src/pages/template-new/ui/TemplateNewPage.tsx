@@ -29,10 +29,13 @@ interface Source {
 }
 
 export function Component() {
-  const [params] = useSearchParams()
-  const sourceId = params.get('from')
+  const [searchParameters] = useSearchParams()
+  const sourceId = searchParameters.get('from')
 
-  return sourceId ? <SimilarTemplate key={sourceId} sourceId={sourceId} /> : <NewTemplate source={null} />
+  if (!sourceId) {
+    return <NewTemplate source={null} />
+  }
+  return <SimilarTemplate key={sourceId} sourceId={sourceId} />
 }
 
 function SimilarTemplate({ sourceId }: Readonly<{ sourceId: string }>) {
@@ -41,8 +44,16 @@ function SimilarTemplate({ sourceId }: Readonly<{ sourceId: string }>) {
   useEffect(() => {
     let isCurrent = true
     Promise.all([getTemplate(sourceId), getRecipients(sourceId)])
-      .then(([template, recipients]) => isCurrent && setSource({ recipients, template }))
-      .catch((error: unknown) => isCurrent && setSource({ message: getErrorMessage(error) }))
+      .then(([template, recipients]) => {
+        if (isCurrent) {
+          setSource({ recipients, template })
+        }
+      })
+      .catch((error: unknown) => {
+        if (isCurrent) {
+          setSource({ message: getErrorMessage(error) })
+        }
+      })
     return () => {
       isCurrent = false
     }
@@ -155,12 +166,12 @@ function NewTemplate({ source }: Readonly<{ source: Source | null }>) {
       }
     }
 
-    navigate(getTemplatePath(template.id), {
+    void navigate(getTemplatePath(template.id), {
       state: {
         companiesFailed,
+        template,
         created: true,
         source: source ? { id: source.template.id, isOpen: source.template.is_open, name: source.template.name } : null,
-        template,
       },
       viewTransition: true,
     })
@@ -181,7 +192,7 @@ function NewTemplate({ source }: Readonly<{ source: Source | null }>) {
           error={error}
           errors={showErrors ? errors : { outputFormat: errors.outputFormat }}
           isPending={isPending}
-          onChange={patch => setValues(current => ({ ...current, ...patch }))}
+          onChange={patch => { setValues(current => ({ ...current, ...patch })) }}
           onSubmit={event => void handleSubmit(event)}
           values={values}
         >
@@ -193,7 +204,7 @@ function NewTemplate({ source }: Readonly<{ source: Source | null }>) {
                   <input
                     aria-describedby="copy-companies-hint"
                     checked={withCompanies}
-                    onChange={event => setWithCompanies(event.target.checked)}
+                    onChange={event => { setWithCompanies(event.target.checked) }}
                     type="checkbox"
                   />
                   Перенести компании из исходного шаблона ({companyCount})

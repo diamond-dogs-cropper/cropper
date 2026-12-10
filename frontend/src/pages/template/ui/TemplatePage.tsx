@@ -39,8 +39,7 @@ type LoadResult = { id: string } & ({ template: Template } | { message: string }
 
 export function Component() {
   const { templateId = '' } = useParams()
-  const location = useLocation()
-  const { created, routeTemplate } = readRouteState(location.state, templateId)
+  const { created, routeTemplate } = useRouteState(templateId)
   const [load, setTemplate] = useTemplate(templateId, routeTemplate)
   const [companies, updateCompanies] = useCompanyData(templateId)
 
@@ -67,12 +66,12 @@ export function Component() {
       <TemplateHero
         created={created}
         onChange={setTemplate}
-        onInvited={recipient =>
+        onInvited={recipient => {
           updateCompanies(data => ({
             ...data,
             recipients: upsertRecipients(data.recipients, [recipient]),
           }))
-        }
+        }}
         template={load.template}
       />
       <CompaniesBlock companies={companies} template={load.template} update={updateCompanies} />
@@ -146,7 +145,7 @@ function TemplateHero({ created, onChange, onInvited, template }: Readonly<Templ
   }
 
   function toggleOpen() {
-    return run(async () => onChange(await setTemplateOpen(template.id, !template.is_open)))
+    return run(async () => { onChange(await setTemplateOpen(template.id, !template.is_open)) })
   }
 
   async function remove() {
@@ -161,7 +160,7 @@ function TemplateHero({ created, onChange, onInvited, template }: Readonly<Templ
     }
     await run(async () => {
       await deleteTemplate(template.id)
-      navigate(routePaths.templates, { replace: true, viewTransition: true })
+      void navigate(routePaths.templates, { replace: true, viewTransition: true })
     })
   }
 
@@ -236,9 +235,11 @@ function TemplateHero({ created, onChange, onInvited, template }: Readonly<Templ
   )
 }
 
+type SourceState = 'open' | 'closing' | 'closed' | 'failed'
+
 function CreatedNotice({ created, isCopied }: Readonly<{ created: CreatedState; isCopied: boolean }>) {
   const { companiesFailed, source } = created
-  const [sourceState, setSourceState] = useState<'open' | 'closing' | 'closed' | 'failed'>('open')
+  const [sourceState, setSourceState] = useState<SourceState>('open')
   const sourceRef = useRef<HTMLOutputElement>(null)
 
   async function closeSource(id: string) {
@@ -303,6 +304,25 @@ function readRouteState(state: unknown, templateId: string) {
   return { created, routeTemplate }
 }
 
+// history.state переживает F5: без очистки после перезагрузки снова показались бы «Шаблон создан»
+// и копия шаблона на момент создания вместо свежей с сервера.
+function useRouteState(templateId: string) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [saved, setSaved] = useState(() => ({ templateId, ...readRouteState(location.state, templateId) }))
+  if (saved.templateId !== templateId) {
+    setSaved({ templateId, ...readRouteState(location.state, templateId) })
+  }
+
+  useEffect(() => {
+    if (location.state) {
+      void navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [location.pathname, location.state, navigate])
+
+  return saved.templateId === templateId ? saved : { created: null, routeTemplate: null }
+}
+
 function useTemplate(templateId: string, routeTemplate: Template | null) {
   const [result, setResult] = useState<LoadResult | null>(
     routeTemplate ? { id: templateId, template: routeTemplate } : null,
@@ -314,11 +334,16 @@ function useTemplate(templateId: string, routeTemplate: Template | null) {
 
     if (!hasTemplate) {
       getTemplate(templateId)
-        .then(template => isCurrent && setResult({ id: templateId, template }))
-        .catch(
-          (error: unknown) =>
-            isCurrent && setResult({ id: templateId, message: getErrorMessage(error) }),
-        )
+        .then(template => {
+          if (isCurrent) {
+            setResult({ id: templateId, template })
+          }
+        })
+        .catch((error: unknown) => {
+          if (isCurrent) {
+            setResult({ id: templateId, message: getErrorMessage(error) })
+          }
+        })
     }
 
     return () => {
@@ -326,7 +351,7 @@ function useTemplate(templateId: string, routeTemplate: Template | null) {
     }
   }, [hasTemplate, templateId])
 
-  const setTemplate = (template: Template) => setResult({ id: template.id, template })
+  const setTemplate = (template: Template) => { setResult({ id: template.id, template }) }
 
   return [result?.id === templateId ? result : null, setTemplate] as const
 }

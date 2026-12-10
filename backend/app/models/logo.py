@@ -1,3 +1,5 @@
+"""Модель загруженного логотипа."""
+
 import secrets
 from datetime import datetime
 
@@ -8,10 +10,13 @@ from app.db.base import Base
 
 
 def new_logo_id() -> str:
+    """Случайный идентификатор логотипа."""
     return secrets.token_urlsafe(12)
 
 
 class Logo(Base):
+    """Готовый PNG, который компания прислала по ссылке шаблона."""
+
     __tablename__ = "logos"
 
     id: Mapped[str] = mapped_column(String(16), primary_key=True, default=new_logo_id)

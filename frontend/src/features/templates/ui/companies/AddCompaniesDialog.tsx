@@ -22,6 +22,7 @@ export function AddCompaniesDialog({ existing, onAdd, onClose }: Readonly<AddCom
   const isChecked = (line: number, duplicate: boolean) => overrides[line] ?? !duplicate
   const selected = parsed.filter(item => isChecked(item.line, item.duplicate))
   const duplicates = parsed.filter(item => item.duplicate).length
+  const selectedCount = selected.length > 0 ? String(selected.length) : ''
 
   function changeText(value: string) {
     setText(value)
@@ -49,7 +50,7 @@ export function AddCompaniesDialog({ existing, onAdd, onClose }: Readonly<AddCom
         </label>
         <textarea
           id="company-list"
-          onChange={event => changeText(event.target.value)}
+          onChange={event => { changeText(event.target.value) }}
           placeholder={EXAMPLE}
           rows={6}
           value={text}
@@ -58,7 +59,7 @@ export function AddCompaniesDialog({ existing, onAdd, onClose }: Readonly<AddCom
           <>
             <p className="add-companies__summary">
               Распознано: {formatCompanyCount(parsed.length)}
-              {duplicates > 0 ? ` · повторов: ${duplicates}, они не отмечены` : ''}. Снимите
+              {duplicates > 0 ? ` · повторов: ${String(duplicates)}, они не отмечены` : ''}. Снимите
               галочку со строк, которые добавлять не нужно, например с заголовка таблицы.
             </p>
             <ul className="add-companies__preview">
@@ -66,10 +67,9 @@ export function AddCompaniesDialog({ existing, onAdd, onClose }: Readonly<AddCom
                 <li key={item.line}>
                   <label>
                     <input
-                      aria-label={item.company || item.email || 'Строка'}
+                      aria-label={item.company || (item.email ?? '') || 'Строка'}
                       checked={isChecked(item.line, item.duplicate)}
-                      onChange={event =>
-                        setOverrides({ ...overrides, [item.line]: event.target.checked })
+                      onChange={event => { setOverrides({ ...overrides, [item.line]: event.target.checked }) }
                       }
                       type="checkbox"
                     />
@@ -90,7 +90,7 @@ export function AddCompaniesDialog({ existing, onAdd, onClose }: Readonly<AddCom
             Отмена
           </button>
           <button className="primary-button" disabled={isPending || selected.length === 0} type="submit">
-            {isPending ? 'Добавляем…' : `Добавить ${selected.length > 0 ? selected.length : ''}`}
+            {isPending ? 'Добавляем…' : `Добавить ${selectedCount}`}
           </button>
         </div>
       </form>

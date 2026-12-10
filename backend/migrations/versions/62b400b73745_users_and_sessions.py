@@ -1,4 +1,4 @@
-"""users and sessions
+"""Users and sessions.
 
 Revision ID: 62b400b73745
 Revises:
@@ -17,6 +17,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    """Создаёт таблицы организаторов и сессий."""
     op.create_table(
         "users",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -44,5 +45,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    """Удаляет таблицы организаторов и сессий."""
     op.drop_table("sessions")
     op.drop_table("users")

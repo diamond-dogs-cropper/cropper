@@ -53,7 +53,7 @@ export function TemplateForm({
             id="template-name"
             maxLength={100}
             name="name"
-            onChange={event => onChange({ name: event.target.value })}
+            onChange={event => { onChange({ name: event.target.value }) }}
             placeholder="Партнёры конференции"
             value={values.name}
           />
@@ -68,7 +68,7 @@ export function TemplateForm({
             id="template-description"
             maxLength={500}
             name="description"
-            onChange={event => onChange({ description: event.target.value })}
+            onChange={event => { onChange({ description: event.target.value }) }}
             placeholder="Например: логотип для экрана на сцене и бейджей"
             rows={2}
             value={values.description}
@@ -86,7 +86,7 @@ export function TemplateForm({
               id="template-width"
               inputMode="numeric"
               name="width"
-              onChange={event => onChange({ width: event.target.value })}
+              onChange={event => { onChange({ width: event.target.value }) }}
               value={values.width}
             />
           </FormField>
@@ -97,7 +97,7 @@ export function TemplateForm({
               id="template-height"
               inputMode="numeric"
               name="height"
-              onChange={event => onChange({ height: event.target.value })}
+              onChange={event => { onChange({ height: event.target.value }) }}
               value={values.height}
             />
           </FormField>
@@ -109,8 +109,8 @@ export function TemplateForm({
               <button
                 aria-pressed={isCurrent}
                 className="chip"
-                key={`${width}x${height}`}
-                onClick={() => onChange({ height: String(height), width: String(width) })}
+                key={`${String(width)}x${String(height)}`}
+                onClick={() => { onChange({ height: String(height), width: String(width) }) }}
                 type="button"
               >
                 {width}×{height}
@@ -134,7 +134,7 @@ export function TemplateForm({
               <label className="chip" key={format.value}>
                 <input
                   checked={values.uploadFormats.includes(format.value)}
-                  onChange={() => toggleUploadFormat(format.value)}
+                  onChange={() => { toggleUploadFormat(format.value) }}
                   type="checkbox"
                 />
                 {format.label}
@@ -152,7 +152,7 @@ export function TemplateForm({
           <SegmentedControl<OutputFormat>
             label="Формат готового файла"
             name="output-format"
-            onChange={outputFormat => onChange({ outputFormat })}
+            onChange={outputFormat => { onChange({ outputFormat }) }}
             options={outputFormats}
             value={values.outputFormat}
           />

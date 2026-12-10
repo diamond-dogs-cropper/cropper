@@ -1,7 +1,14 @@
+"""Настройки из переменных окружения."""
+
+# Обязательные поля pydantic-settings берёт из окружения, а pyright ждёт их аргументами Settings().
+# pyright: reportCallIssue=false
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """Параметры подключения к базе, хранилищу и почте."""
+
     model_config = SettingsConfigDict(env_file=".env")
 
     database_url: str

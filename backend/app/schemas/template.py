@@ -1,3 +1,5 @@
+"""Схемы шаблона."""
+
 from datetime import datetime
 from typing import Annotated, Literal
 
@@ -11,6 +13,8 @@ UploadFormat = Literal["svg", "png", "jpg"]
 
 
 class TemplateIn(BaseModel):
+    """Параметры нового шаблона."""
+
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
     description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
     width: int = Field(ge=MIN_SIDE, le=MAX_SIDE)
@@ -25,6 +29,8 @@ class TemplateIn(BaseModel):
 
 
 class TemplateOut(BaseModel):
+    """Шаблон в ответе API."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id: str
@@ -45,14 +51,20 @@ class TemplateOut(BaseModel):
 
 
 class TemplatePatch(BaseModel):
+    """Изменения шаблона после создания: сбор и уведомления."""
+
     is_open: bool | None = None
     notify: bool | None = None
 
 
 class RecipientInfo(BaseModel):
+    """Компания именной ссылки и время её последней загрузки."""
+
     company: str
     logo_sent_at: datetime | None
 
 
 class PublicTemplateOut(TemplateOut):
+    """Шаблон для страницы загрузки, с компанией для именной ссылки."""
+
     recipient: RecipientInfo | None = None

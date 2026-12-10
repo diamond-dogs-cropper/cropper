@@ -29,7 +29,7 @@ export function LogoCanvas({ crop, logo, placement, template }: Readonly<LogoCan
     <canvas
       aria-label="Предпросмотр готовой плашки"
       ref={canvasRef}
-      style={{ aspectRatio: `${template.width} / ${template.height}` }}
+      style={{ aspectRatio: `${String(template.width)} / ${String(template.height)}` }}
     />
   )
 }

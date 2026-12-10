@@ -1,4 +1,4 @@
-"""templates
+"""Templates.
 
 Revision ID: 9c85094c45d9
 Revises: 62b400b73745
@@ -18,6 +18,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    """Создаёт таблицу шаблонов."""
     op.create_table(
         "templates",
         sa.Column("id", sa.String(length=11), nullable=False),
@@ -48,4 +49,5 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    """Удаляет таблицу шаблонов."""
     op.drop_table("templates")

@@ -25,7 +25,21 @@ dev = [
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["ALL"]
+# D203/D213 и COM812/ISC001 спорят с соседним правилом или с ruff format,
+# CPY001 требует шапку с копирайтом, а шапок в файлах проекта нет.
+ignore = ["D203", "D213", "COM812", "ISC001", "CPY001"]
+allowed-confusables = [
+    "а", "в", "г", "е", "к", "м", "н", "о", "п", "р", "с", "т", "у", "х", "ь",
+    "А", "В", "Е", "З", "К", "М", "Н", "О", "Р", "С", "Т", "У", "Х", "б", "×",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-type-checking]
+# SQLAlchemy и Pydantic читают аннотации полей во время работы, импорты для них нужны в рантайме.
+runtime-evaluated-base-classes = ["app.db.base.Base", "pydantic.BaseModel", "pydantic_settings.BaseSettings"]
 
 [tool.mypy]
 strict = true
@@ -33,11 +47,13 @@ warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 plugins = ["pydantic.mypy"]
 
+[tool.pyright]
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
 [tool.pylint.main]
 ignore-paths = ["^migrations/versions/.*$"]
-
-[tool.pylint."messages control"]
-disable = ["missing-module-docstring", "missing-class-docstring", "missing-function-docstring"]
 
 [tool.pylint.typecheck]
 ignored-modules = ["alembic.op", "alembic.context"]

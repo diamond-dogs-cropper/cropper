@@ -4,7 +4,7 @@ import { routePaths } from '../../../app/router/routePaths'
 export function RouteErrorPage() {
   const error = useRouteError()
   const message = isRouteErrorResponse(error)
-    ? `${error.status} ${error.statusText}`
+    ? `${String(error.status)} ${error.statusText}`
     : 'Не удалось открыть страницу.'
 
   return (

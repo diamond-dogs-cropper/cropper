@@ -1,3 +1,5 @@
+"""Окружение Alembic: подключение к базе и метаданные моделей."""
+
 from alembic import context
 
 from app.db.session import engine

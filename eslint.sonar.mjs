@@ -1,4 +1,5 @@
 export default [
+  { ignores: ['**/.venv/**'] },
   {
     rules: {
       'unicorn/no-null': 'off',

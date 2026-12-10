@@ -8,8 +8,8 @@ export function useCopyLink() {
   const [copy, setCopy] = useState<CopyState>('idle')
 
   useEffect(() => {
-    const timer = copy === 'idle' ? undefined : setTimeout(() => setCopy('idle'), RESET_DELAY)
-    return () => clearTimeout(timer)
+    const timer = copy === 'idle' ? undefined : setTimeout(() => { setCopy('idle') }, RESET_DELAY)
+    return () => { clearTimeout(timer) }
   }, [copy])
 
   async function copyLink(link: string) {

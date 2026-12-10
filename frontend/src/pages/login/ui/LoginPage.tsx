@@ -30,7 +30,7 @@ export function Component() {
         email: readField(formData, 'email'),
         password: readField(formData, 'password'),
       })
-      navigate(getSafeRedirect(location.search, routePaths.templates), {
+      void navigate(getSafeRedirect(location.search, routePaths.templates), {
               replace: true,
               viewTransition: true,
             })
@@ -66,7 +66,7 @@ export function Component() {
             name="password"
           />
           <div className="auth-form__options auth-form__options--end">
-            <span className="disabled-link" title="Восстановление пароля пока не поддерживается API">
+            <span className="disabled-link" title="Восстановления пароля пока нет">
               Забыли пароль?
             </span>
           </div>

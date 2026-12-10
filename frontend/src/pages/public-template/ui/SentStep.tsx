@@ -23,7 +23,7 @@ export function SentStep({ crop, fileName, logo, onDownload, placement, sent, te
         <div className="recipient-sent__preview">
           <div
             className={template.background_color ? 'result-plate' : 'result-plate plate--transparent'}
-            style={{ aspectRatio: `${template.width} / ${template.height}` }}
+            style={{ aspectRatio: `${String(template.width)} / ${String(template.height)}` }}
           >
             <LogoCanvas crop={crop} logo={logo} placement={placement} template={template} />
           </div>

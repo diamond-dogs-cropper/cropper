@@ -1,3 +1,5 @@
+"""Модель организатора."""
+
 from datetime import datetime
 
 from sqlalchemy import DateTime, String, func
@@ -7,6 +9,8 @@ from app.db.base import Base
 
 
 class User(Base):
+    """Организатор: почта и хеш пароля."""
+
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True)

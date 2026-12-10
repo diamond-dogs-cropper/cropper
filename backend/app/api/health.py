@@ -1,3 +1,5 @@
+"""Проверка, что база данных и хранилище отвечают."""
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -14,6 +16,7 @@ router = APIRouter()
 
 @router.get("/health")
 def health(session: Annotated[Session, Depends(get_session)]) -> dict[str, str]:
+    """Отвечает ok, если доступны и база данных, и хранилище."""
     try:
         session.execute(text("select 1"))
     except Exception as exc:

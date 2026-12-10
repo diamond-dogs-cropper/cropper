@@ -1,3 +1,5 @@
+"""Перевод готового PNG в формат шаблона при скачивании."""
+
 import io
 
 from PIL import Image
@@ -6,6 +8,7 @@ MEDIA_TYPES = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}
 
 
 def convert(png: bytes, output_format: str, background: str | None) -> bytes:
+    """Переводит PNG в формат шаблона, подкладывая фон под JPG."""
     if output_format == "png":
         return png
 

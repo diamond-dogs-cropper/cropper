@@ -1,3 +1,5 @@
+"""Эндпоинты кабинета: шаблоны, компании и логотипы организатора."""
+
 from urllib.parse import quote
 
 from fastapi import APIRouter, Response
@@ -20,11 +22,13 @@ router = APIRouter(prefix="/templates", tags=["templates"])
 
 
 def attachment(data: bytes, media_type: str, name: str) -> Response:
+    """Ответ с файлом для скачивания под заданным именем."""
     disposition = f"attachment; filename*=UTF-8''{quote(name)}"
     return Response(data, media_type=media_type, headers={"Content-Disposition": disposition})
 
 
 def logo_file(logo: Logo, template: Template, company: str) -> Response:
+    """Логотип в формате шаблона с именем по компании."""
     return attachment(
         logos.read_file(logo, template),
         images.MEDIA_TYPES[template.output_format],
@@ -34,16 +38,19 @@ def logo_file(logo: Logo, template: Template, company: str) -> Response:
 
 @router.post("", status_code=201)
 def create_template(body: TemplateIn, user: CurrentUser, db: DbSession) -> TemplateOut:
+    """Создаёт шаблон текущего организатора."""
     return TemplateOut.model_validate(templates.create(db, user, body))
 
 
 @router.get("")
 def list_templates(user: CurrentUser, db: DbSession) -> list[TemplateOut]:
+    """Список шаблонов организатора, новые сверху."""
     return [TemplateOut.model_validate(template) for template in templates.list_owned(db, user)]
 
 
 @router.get("/{template_id}")
 def get_template(template_id: str, user: CurrentUser, db: DbSession) -> TemplateOut:
+    """Один шаблон организатора."""
     return TemplateOut.model_validate(templates.get_owned(db, user, template_id))
 
 
@@ -51,17 +58,20 @@ def get_template(template_id: str, user: CurrentUser, db: DbSession) -> Template
 def update_template(
     template_id: str, body: TemplatePatch, user: CurrentUser, db: DbSession
 ) -> TemplateOut:
+    """Открывает или закрывает сбор и переключает уведомления."""
     template = templates.get_owned(db, user, template_id)
     return TemplateOut.model_validate(templates.update(db, template, body))
 
 
 @router.delete("/{template_id}", status_code=204)
 def delete_template(template_id: str, user: CurrentUser, db: DbSession) -> None:
+    """Удаляет шаблон вместе с логотипами."""
     templates.delete(db, templates.get_owned(db, user, template_id))
 
 
 @router.post("/{template_id}/invites", status_code=201)
 def send_invite(template_id: str, body: InviteIn, user: CurrentUser, db: DbSession) -> RecipientOut:
+    """Отправляет приглашение на почту и добавляет компанию в список."""
     template = templates.get_owned(db, user, template_id)
     recipients.ensure_open(template)
     return RecipientOut.model_validate(recipients.invite_by_email(db, template, str(body.email)))
@@ -69,6 +79,7 @@ def send_invite(template_id: str, body: InviteIn, user: CurrentUser, db: DbSessi
 
 @router.get("/{template_id}/recipients")
 def list_recipients(template_id: str, user: CurrentUser, db: DbSession) -> list[RecipientOut]:
+    """Список компаний шаблона."""
     template = templates.get_owned(db, user, template_id)
     return [RecipientOut.model_validate(item) for item in recipients.list_for(db, template)]
 
@@ -77,6 +88,7 @@ def list_recipients(template_id: str, user: CurrentUser, db: DbSession) -> list[
 def add_recipients(
     template_id: str, body: RecipientsIn, user: CurrentUser, db: DbSession
 ) -> list[RecipientOut]:
+    """Добавляет компании списком."""
     template = templates.get_owned(db, user, template_id)
     added = recipients.add(db, template, body.items)
     return [RecipientOut.model_validate(item) for item in added]
@@ -86,6 +98,7 @@ def add_recipients(
 def invite_recipients(
     template_id: str, body: InviteBatchIn, user: CurrentUser, db: DbSession
 ) -> InviteBatchOut:
+    """Отправляет письма выбранным компаниям, останавливается на первой ошибке."""
     template = templates.get_owned(db, user, template_id)
     recipients.ensure_open(template)
     sent, error = recipients.invite_many(db, template, body.ids)
@@ -98,6 +111,7 @@ def invite_recipients(
 def update_recipient(
     template_id: str, recipient_id: str, body: RecipientPatch, user: CurrentUser, db: DbSession
 ) -> RecipientOut:
+    """Меняет данные компании, отметку или привязку логотипа."""
     template = templates.get_owned(db, user, template_id)
     recipient = recipients.get(db, template, recipient_id)
     recipients.update(db, template, recipient, body)
@@ -106,24 +120,28 @@ def update_recipient(
 
 @router.delete("/{template_id}/recipients/{recipient_id}", status_code=204)
 def delete_recipient(template_id: str, recipient_id: str, user: CurrentUser, db: DbSession) -> None:
+    """Удаляет компанию из списка."""
     template = templates.get_owned(db, user, template_id)
     recipients.delete(db, recipients.get(db, template, recipient_id))
 
 
 @router.get("/{template_id}/logos")
 def list_logos(template_id: str, user: CurrentUser, db: DbSession) -> list[LogoOut]:
+    """Логотипы шаблона, новые сверху."""
     template = templates.get_owned(db, user, template_id)
     return [LogoOut.model_validate(logo) for logo in logos.list_for(db, template)]
 
 
 @router.get("/{template_id}/logos/archive")
 def download_archive(template_id: str, user: CurrentUser, db: DbSession) -> Response:
+    """Все логотипы шаблона одним ZIP-архивом."""
     template = templates.get_owned(db, user, template_id)
     return attachment(logos.build_archive(db, template), "application/zip", f"{template.name}.zip")
 
 
 @router.get("/{template_id}/logos/{logo_id}/file")
 def download_logo(template_id: str, logo_id: str, user: CurrentUser, db: DbSession) -> Response:
+    """Один логотип в формате шаблона."""
     template = templates.get_owned(db, user, template_id)
     logo = logos.get(db, template, logo_id)
     return logo_file(logo, template, logos.list_names(db, template).get(logo.id, logo.company))
@@ -131,5 +149,6 @@ def download_logo(template_id: str, logo_id: str, user: CurrentUser, db: DbSessi
 
 @router.delete("/{template_id}/logos/{logo_id}", status_code=204)
 def delete_logo(template_id: str, logo_id: str, user: CurrentUser, db: DbSession) -> None:
+    """Удаляет логотип из хранилища и базы."""
     template = templates.get_owned(db, user, template_id)
     logos.delete(db, template, logos.get(db, template, logo_id))

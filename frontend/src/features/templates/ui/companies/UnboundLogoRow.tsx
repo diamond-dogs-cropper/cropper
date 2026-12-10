@@ -27,7 +27,7 @@ export function UnboundLogoRow(props: Readonly<UnboundLogoRowProps>) {
           className="checkerboard"
           loading="lazy"
           src={url}
-          style={{ aspectRatio: `${template.width} / ${template.height}` }}
+          style={{ aspectRatio: `${String(template.width)} / ${String(template.height)}` }}
         />
       </div>
       <div className="company-row__info">
@@ -40,7 +40,7 @@ export function UnboundLogoRow(props: Readonly<UnboundLogoRowProps>) {
           <BindPicker
             company={logo.company}
             disabled={isBusy}
-            onSelect={recipient => onBind(recipient, logo)}
+            onSelect={recipient => { onBind(recipient, logo) }}
             recipients={recipients}
           />
         ) : null}
@@ -53,7 +53,7 @@ export function UnboundLogoRow(props: Readonly<UnboundLogoRowProps>) {
         >
           <DownloadIcon />
         </a>
-        <IconButton disabled={isBusy} label="Удалить логотип" onClick={() => onDelete(logo)} tone="danger">
+        <IconButton disabled={isBusy} label="Удалить логотип" onClick={() => { onDelete(logo) }} tone="danger">
           <TrashIcon />
         </IconButton>
       </div>

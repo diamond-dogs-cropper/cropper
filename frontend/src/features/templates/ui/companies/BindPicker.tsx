@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDownIcon } from '../../../../shared/ui/icons'
 import { useDismiss } from '../../../../shared/ui/useDismiss'
 import { getCompanyName, isSimilarCompany, normalizeCompany } from '../../lib/companies'
@@ -21,11 +21,18 @@ export function BindPicker({ company, disabled, onSelect, recipients }: Readonly
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState('')
   const ref = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const close = useCallback(() => {
     setIsOpen(false)
     setQuery('')
   }, [])
   useDismiss(ref, isOpen, close)
+
+  useEffect(() => {
+    if (isOpen) {
+      searchRef.current?.focus()
+    }
+  }, [isOpen])
 
   const search = normalizeCompany(query)
   const options = [...recipients]
@@ -44,7 +51,13 @@ export function BindPicker({ company, disabled, onSelect, recipients }: Readonly
         aria-haspopup="listbox"
         className="outline-button outline-button--small picker__toggle"
         disabled={disabled}
-        onClick={() => (isOpen ? close() : setIsOpen(true))}
+        onClick={() => {
+          if (isOpen) {
+            close()
+          } else {
+            setIsOpen(true)
+          }
+        }}
         type="button"
       >
         Привязать к компании
@@ -55,10 +68,10 @@ export function BindPicker({ company, disabled, onSelect, recipients }: Readonly
           {recipients.length >= SEARCH_FROM ? (
             <input
               aria-label="Найти компанию"
-              autoFocus
               className="picker__search"
-              onChange={event => setQuery(event.target.value)}
+              onChange={event => { setQuery(event.target.value) }}
               placeholder="Найти компанию"
+              ref={searchRef}
               value={query}
             />
           ) : null}
@@ -68,7 +81,7 @@ export function BindPicker({ company, disabled, onSelect, recipients }: Readonly
                 <button
                   aria-selected="false"
                   className="picker__item"
-                  onClick={() => select(recipient)}
+                  onClick={() => { select(recipient) }}
                   role="option"
                   type="button"
                 >

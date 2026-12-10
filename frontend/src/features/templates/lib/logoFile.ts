@@ -4,8 +4,8 @@ import { describeUploadFormats } from './templateText'
 
 export const MAX_LOGO_BYTES = 10 * 1024 * 1024
 
-const PNG_SIGNATURE = '\u0089PNG\r\n\u001A\n'
-const JPEG_SIGNATURE = '\u00FF\u00D8\u00FF'
+const PNG_SIGNATURE = toBytes('\u0089PNG\r\n\u001A\n')
+const JPEG_SIGNATURE = toBytes('ÿØÿ')
 const ALPHA = 3
 const COLOR_CHANNELS = 3
 const ANALYSIS_SIZE = 800
@@ -40,8 +40,12 @@ export interface LoadedLogo {
 export const FULL_CROP: CropArea = { height: 1, width: 1, x: 0, y: 0 }
 export const CENTERED_PLACEMENT: Placement = { scale: 100, x: 0.5, y: 0.5 }
 
-function hasBytes(bytes: Uint8Array, signature: string): boolean {
-  return [...signature].every((char, index) => bytes[index] === char.codePointAt(0))
+function toBytes(signature: string): number[] {
+  return Array.from(signature, char => char.codePointAt(0) ?? 0)
+}
+
+function hasBytes(bytes: Uint8Array, signature: number[]): boolean {
+  return signature.every((byte, index) => bytes[index] === byte)
 }
 
 async function detectFormat(file: File): Promise<UploadFormat | null> {
@@ -78,14 +82,14 @@ function loadImage(file: File): Promise<LoadedLogo['image']> {
     image.addEventListener('load', () => {
       if (image.naturalWidth === 0 || image.naturalHeight === 0) {
         URL.revokeObjectURL(url)
-        reject(new Error('Изображение не содержит видимых данных'))
+        reject(new Error('В изображении нет видимых пикселей'))
         return
       }
       resolve(image)
     })
     image.addEventListener('error', () => {
       URL.revokeObjectURL(url)
-      reject(new Error('Файл повреждён или имеет неверный формат'))
+      reject(new Error('Файл повреждён или формат не подходит'))
     })
     image.src = url
   })
@@ -395,5 +399,5 @@ export async function exportLogo(
 
 export function getDownloadName(fileName: string, template: Template): string {
   const baseName = fileName.replace(/\.[^.]+$/, '') || 'logo'
-  return `${baseName}_${template.width}x${template.height}.${template.output_format}`
+  return `${baseName}_${String(template.width)}x${String(template.height)}.${template.output_format}`
 }

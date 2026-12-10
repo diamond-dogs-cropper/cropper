@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { useConfirm } from '../../../../shared/ui/ConfirmDialog'
-import { DownloadIcon, PlusIcon } from '../../../../shared/ui/icons'
-import { SearchField } from '../../../../shared/ui/SearchField'
-import { SegmentedControl } from '../../../../shared/ui/SegmentedControl'
-import { getArchiveUrl } from '../../api/templatesApi'
+import { PlusIcon } from '../../../../shared/ui/icons'
+import type { NewRecipient } from '../../api/recipientsApi'
 import {
   getCompanyName,
   getCompanyState,
@@ -14,15 +12,14 @@ import {
 import { getFormatLabel } from '../../lib/templateText'
 import type { CompanyData } from '../../lib/useCompanyData'
 import { useCompanyOperations, type Notice } from '../../lib/useCompanyOperations'
-import type { Logo, Recipient, Template } from '../../model/templates.types'
+import type { Logo, Recipient, RecipientChanges, Template } from '../../model/templates.types'
 import { PlateThumb } from '../PlateThumb'
 import { AddCompaniesDialog } from './AddCompaniesDialog'
+import { CompaniesBar, CompanyFilters, type View } from './CompaniesBar'
 import { CompanyRow, type CompanyActions } from './CompanyRow'
 import { EditCompanyDialog } from './EditCompanyDialog'
 import { LogoGrid } from './LogoGrid'
 import { UnboundLogoRow } from './UnboundLogoRow'
-
-type View = 'list' | 'logos'
 
 interface CompaniesSectionProps {
   data: CompanyData
@@ -34,14 +31,34 @@ function matches(query: string, ...values: (string | null)[]) {
   return values.some(value => value?.toLowerCase().includes(query))
 }
 
+function groupCompanies({ logos, recipients }: CompanyData) {
+  const names = new Map(recipients.flatMap(item => (item.logo && item.company ? [[item.logo.id, item.company]] : [])))
+  const boundIds = new Set(recipients.map(item => item.logo?.id))
+  return {
+    names,
+    counted: recipients.filter(item => getCompanyState(item) !== 'skip'),
+    ready: recipients.filter(item => isReady(item)),
+    unbound: logos.filter(logo => !boundIds.has(logo.id)),
+    waiting: recipients.filter(item => isWaiting(item)),
+  }
+}
+
 function NoticeLine({ notice }: Readonly<{ notice: Notice | null }>) {
   if (!notice) {
     return null
   }
-  return notice.tone === 'error' ? (
-    <p className="form-error" role="alert">{notice.text}</p>
-  ) : (
-    <output className="companies__notice">{notice.text}</output>
+  if (notice.tone === 'error') {
+    return <p className="form-error" role="alert">{notice.text}</p>
+  }
+  return <output className="companies__notice">{notice.text}</output>
+}
+
+function NothingFound({ search }: Readonly<{ search: string }>) {
+  const query = search.trim()
+  return (
+    <p className="page-note">
+      {query ? `По запросу «${query}» ничего не найдено.` : 'Здесь пока никого нет.'}
+    </p>
   )
 }
 
@@ -72,6 +89,87 @@ function CompaniesIntro({ onAdd }: Readonly<{ onAdd: () => void }>) {
   )
 }
 
+interface LogosPanelProps {
+  logos: Logo[]
+  names: Map<string, string>
+  onDelete: (logo: Logo) => void
+  pendingId: string | null
+  search: string
+  template: Template
+  visible: Logo[]
+}
+
+function LogosPanel({ logos, names, onDelete, pendingId, search, template, visible }: Readonly<LogosPanelProps>) {
+  if (logos.length === 0) {
+    return <EmptyLogos template={template} />
+  }
+  if (visible.length === 0) {
+    return <NothingFound search={search} />
+  }
+  return <LogoGrid logos={visible} names={names} onDelete={onDelete} pendingId={pendingId} template={template} />
+}
+
+interface CompanyListProps {
+  actions: CompanyActions
+  onBind: (recipient: Recipient, logo: Logo) => void
+  onDeleteLogo: (logo: Logo) => void
+  pendingId: string | null
+  recipients: Recipient[]
+  rows: Recipient[]
+  search: string
+  template: Template
+  unbound: Logo[]
+}
+
+function CompanyList(props: Readonly<CompanyListProps>) {
+  const { actions, onBind, onDeleteLogo, pendingId, recipients, rows, search, template, unbound } = props
+  if (unbound.length + rows.length === 0) {
+    return <NothingFound search={search} />
+  }
+  return (
+    <ul className="panel company-list">
+      {unbound.map(logo => (
+        <UnboundLogoRow
+          isBusy={pendingId === logo.id}
+          key={logo.id}
+          logo={logo}
+          onBind={onBind}
+          onDelete={onDeleteLogo}
+          recipients={recipients}
+          template={template}
+        />
+      ))}
+      {rows.map(recipient => (
+        <CompanyRow
+          actions={actions}
+          isBusy={pendingId === recipient.id}
+          key={recipient.id}
+          recipient={recipient}
+          template={template}
+        />
+      ))}
+    </ul>
+  )
+}
+
+interface CompanyDialogProps {
+  dialog: 'add' | Recipient | null
+  existing: Recipient[]
+  onAdd: (items: NewRecipient[]) => Promise<void>
+  onClose: () => void
+  onSave: (recipient: Recipient, changes: RecipientChanges) => Promise<void>
+}
+
+function CompanyDialog({ dialog, existing, onAdd, onClose, onSave }: Readonly<CompanyDialogProps>) {
+  if (dialog === null) {
+    return null
+  }
+  if (dialog === 'add') {
+    return <AddCompaniesDialog existing={existing} onAdd={onAdd} onClose={onClose} />
+  }
+  return <EditCompanyDialog onClose={onClose} onSave={changes => onSave(dialog, changes)} recipient={dialog} />
+}
+
 export function CompaniesSection({ data, template, update }: Readonly<CompaniesSectionProps>) {
   const [view, setView] = useState<View>('list')
   const [filter, setFilter] = useState<CompanyFilter>('all')
@@ -80,15 +178,9 @@ export function CompaniesSection({ data, template, update }: Readonly<CompaniesS
   const [confirm, confirmDialog] = useConfirm()
   const operations = useCompanyOperations(template, update, confirm)
   const { logos, recipients } = data
+  const { counted, names, ready, unbound, waiting } = groupCompanies(data)
   const hasList = recipients.length > 0
   const query = search.trim().toLowerCase()
-
-  const names = new Map(recipients.flatMap(item => (item.logo && item.company ? [[item.logo.id, item.company]] : [])))
-  const boundIds = new Set(recipients.map(item => item.logo?.id))
-  const unbound = logos.filter(logo => !boundIds.has(logo.id))
-  const counted = recipients.filter(item => getCompanyState(item) !== 'skip')
-  const ready = recipients.filter(isReady)
-  const waiting = recipients.filter(isWaiting)
   const toInvite = waiting.filter(item => item.email)
   const activeFilter = filter === 'unbound' && unbound.length === 0 ? 'all' : filter
 
@@ -110,155 +202,81 @@ export function CompaniesSection({ data, template, update }: Readonly<CompaniesS
       }
     },
     onEdit: setDialog,
-    onInvite: recipients => void operations.invite(recipients),
+    onInvite: selected => void operations.invite(selected),
   }
   const deleteLogo = (logo: Logo) =>
     void operations.removeLogo(logo, names.get(logo.id) ?? logo.company)
-
-  const filterOptions: { label: string; value: CompanyFilter }[] = [
-    { label: `Все · ${recipients.length}`, value: 'all' },
-    { label: `Ждём · ${waiting.length}`, value: 'waiting' },
-    { label: `Готово · ${ready.length}`, value: 'ready' },
-    ...(unbound.length > 0
-      ? [{ label: `Не из списка · ${unbound.length}`, value: 'unbound' as const }]
-      : []),
-  ]
-
   const showGrid = !hasList || view === 'logos'
-  const isEmptyResult = showGrid
-    ? logos.length > 0 && visibleLogos.length === 0
-    : visibleUnbound.length + visibleRows.length === 0
 
   return (
     <section aria-labelledby="companies-title" className="logos companies">
-      <div className="logos__bar">
-        <h2 id="companies-title">
-          {hasList ? 'Компании' : 'Логотипы'}{' '}
-          <span className="logos__count">
-            {hasList ? `готово ${ready.length} из ${counted.length}` : logos.length}
-          </span>
-        </h2>
-        {hasList ? (
-          <SegmentedControl
-            label="Вид"
-            name="companies-view"
-            onChange={setView}
-            options={[
-              { label: 'Список', value: 'list' },
-              { label: `Логотипы · ${logos.length}`, value: 'logos' },
-            ]}
-            value={view}
-          />
-        ) : null}
-        {hasList || logos.length > 0 ? (
-          <SearchField label="Найти компанию" onChange={setSearch} value={search} />
-        ) : null}
-        {hasList ? (
-          <button className="outline-button" onClick={() => setDialog('add')} type="button">
-            <PlusIcon />
-            Добавить
-          </button>
-        ) : null}
-        {logos.length > 0 ? (
-          <a className="outline-button" download href={getArchiveUrl(template.id)}>
-            <DownloadIcon />
-            Скачать все · ZIP
-          </a>
-        ) : null}
-      </div>
+      <CompaniesBar
+        countedCount={counted.length}
+        hasList={hasList}
+        logoCount={logos.length}
+        onAdd={() => { setDialog('add') }}
+        onSearch={setSearch}
+        onView={setView}
+        readyCount={ready.length}
+        search={search}
+        templateId={template.id}
+        view={view}
+      />
 
-      {hasList ? null : <CompaniesIntro onAdd={() => setDialog('add')} />}
+      {hasList ? null : <CompaniesIntro onAdd={() => { setDialog('add') }} />}
 
       {hasList && view === 'list' ? (
-        <div className="companies__filters">
-          <SegmentedControl
-            label="Показать"
-            name="companies-filter"
-            onChange={setFilter}
-            options={filterOptions}
-            value={activeFilter}
-          />
-          {template.is_open && toInvite.length > 0 ? (
-            <button
-              className="outline-button"
-              disabled={operations.pendingId === 'invite'}
-              onClick={() => void operations.invite(toInvite)}
-              type="button"
-            >
-              {operations.pendingId === 'invite'
-                ? 'Отправляем…'
-                : `Отправить письма ждущим · ${toInvite.length}`}
-            </button>
-          ) : null}
-        </div>
+        <CompanyFilters
+          counts={{ all: recipients.length, ready: ready.length, unbound: unbound.length, waiting: waiting.length }}
+          filter={activeFilter}
+          inviteCount={template.is_open ? toInvite.length : 0}
+          isInviting={operations.pendingId === 'invite'}
+          onFilter={setFilter}
+          onInvite={() => void operations.invite(toInvite)}
+        />
       ) : null}
 
       <NoticeLine notice={operations.notice} />
 
-      {showGrid && logos.length === 0 ? <EmptyLogos template={template} /> : null}
-      {showGrid && visibleLogos.length > 0 ? (
-        <LogoGrid
-          logos={visibleLogos}
+      {showGrid ? (
+        <LogosPanel
+          logos={logos}
           names={names}
           onDelete={deleteLogo}
           pendingId={operations.pendingId}
+          search={search}
           template={template}
+          visible={visibleLogos}
         />
-      ) : null}
-
-      {!showGrid && visibleUnbound.length + visibleRows.length > 0 ? (
-        <ul className="panel company-list">
-          {visibleUnbound.map(logo => (
-            <UnboundLogoRow
-              isBusy={operations.pendingId === logo.id}
-              key={logo.id}
-              logo={logo}
-              onBind={(recipient, logo) => void operations.bind(recipient, logo)}
-              onDelete={deleteLogo}
-              recipients={recipients}
-              template={template}
-            />
-          ))}
-          {visibleRows.map(recipient => (
-            <CompanyRow
-              actions={actions}
-              isBusy={operations.pendingId === recipient.id}
-              key={recipient.id}
-              recipient={recipient}
-              template={template}
-            />
-          ))}
-        </ul>
-      ) : null}
-
-      {isEmptyResult ? (
-        <p className="page-note">
-          {query ? `По запросу «${search.trim()}» ничего не найдено.` : 'Здесь пока никого нет.'}
-        </p>
-      ) : null}
+      ) : (
+        <CompanyList
+          actions={actions}
+          onBind={(recipient, logo) => void operations.bind(recipient, logo)}
+          onDeleteLogo={deleteLogo}
+          pendingId={operations.pendingId}
+          recipients={recipients}
+          rows={visibleRows}
+          search={search}
+          template={template}
+          unbound={visibleUnbound}
+        />
+      )}
 
       {confirmDialog}
-      {dialog === 'add' ? (
-        <AddCompaniesDialog
-          existing={recipients}
-          onAdd={async items => {
-            await operations.add(items)
-            setFilter('all')
-            setDialog(null)
-          }}
-          onClose={() => setDialog(null)}
-        />
-      ) : null}
-      {dialog && dialog !== 'add' ? (
-        <EditCompanyDialog
-          onClose={() => setDialog(null)}
-          onSave={async changes => {
-            await operations.save(dialog, changes)
-            setDialog(null)
-          }}
-          recipient={dialog}
-        />
-      ) : null}
+      <CompanyDialog
+        dialog={dialog}
+        existing={recipients}
+        onAdd={async items => {
+          await operations.add(items)
+          setFilter('all')
+          setDialog(null)
+        }}
+        onClose={() => { setDialog(null) }}
+        onSave={async (recipient, changes) => {
+          await operations.save(recipient, changes)
+          setDialog(null)
+        }}
+      />
     </section>
   )
 }

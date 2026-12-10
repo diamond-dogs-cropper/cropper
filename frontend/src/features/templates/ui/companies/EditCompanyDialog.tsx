@@ -46,7 +46,7 @@ export function EditCompanyDialog({ onClose, onSave, recipient }: Readonly<EditC
           <input
             id="edit-company"
             maxLength={100}
-            onChange={event => setCompany(event.target.value)}
+            onChange={event => { setCompany(event.target.value) }}
             placeholder="ООО «Ромашка»"
             value={company}
           />
@@ -54,7 +54,7 @@ export function EditCompanyDialog({ onClose, onSave, recipient }: Readonly<EditC
         <FormField error={emailError} htmlFor="edit-email" label="Почта">
           <input
             id="edit-email"
-            onChange={event => setEmail(event.target.value)}
+            onChange={event => { setEmail(event.target.value) }}
             placeholder="pr@company.ru"
             type="email"
             value={email}
@@ -64,7 +64,7 @@ export function EditCompanyDialog({ onClose, onSave, recipient }: Readonly<EditC
           <textarea
             id="edit-note"
             maxLength={200}
-            onChange={event => setNote(event.target.value)}
+            onChange={event => { setNote(event.target.value) }}
             placeholder="Например: логотип пришлют после ребрендинга"
             rows={3}
             value={note}

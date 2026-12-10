@@ -3,8 +3,8 @@ import type { Logo, PublicTemplate } from '../model/templates.types'
 
 const PUBLIC_TEMPLATES_URL = '/api/public/templates'
 
-function withRecipient(params: Record<string, string>, recipientId: string | null) {
-  return new URLSearchParams(recipientId ? { ...params, r: recipientId } : params)
+function withRecipient(parameters: Record<string, string>, recipientId: string | null) {
+  return new URLSearchParams(recipientId ? { ...parameters, r: recipientId } : parameters)
 }
 
 export function getPublicTemplate(id: string, recipientId: string | null): Promise<PublicTemplate> {

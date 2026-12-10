@@ -1,3 +1,5 @@
+"""Модель компании из списка шаблона."""
+
 from __future__ import annotations
 
 import secrets
@@ -11,10 +13,13 @@ from app.models.logo import Logo
 
 
 def new_recipient_id() -> str:
+    """Случайный идентификатор, он же токен именной ссылки."""
     return secrets.token_urlsafe(12)
 
 
 class Recipient(Base):
+    """Компания в списке шаблона: почта, заметка, отметка и привязанный логотип."""
+
     __tablename__ = "recipients"
 
     id: Mapped[str] = mapped_column(String(16), primary_key=True, default=new_recipient_id)
