@@ -29,18 +29,29 @@ def save_png(
     db.add(logo)
     db.flush()
     put_logo(template.id, logo.id, data)
-    previous = None
-    if recipient is not None:
-        # Блокировка строки: две одновременные замены не удалят один и тот же прежний логотип.
-        db.refresh(recipient, with_for_update=True)
-        previous = recipient.logo
-        recipient.logo = logo
-        if previous is not None:
-            db.delete(previous)
-    db.commit()
+    try:
+        previous = attach(db, logo, recipient)
+        db.commit()
+    except Exception:
+        # Записи нет — файл в хранилище больше никому не нужен.
+        delete_logo(template.id, logo.id)
+        raise
     if previous is not None:
         delete_logo(template.id, previous.id)
     return logo
+
+
+def attach(db: Session, logo: Logo, recipient: Recipient | None) -> Logo | None:
+    """Ставит логотип компании и возвращает прежний, уже помеченный к удалению."""
+    if recipient is None:
+        return None
+    # Блокировка строки: две одновременные замены не удалят один и тот же прежний логотип.
+    db.refresh(recipient, with_for_update=True)
+    previous = recipient.logo
+    recipient.logo = logo
+    if previous is not None:
+        db.delete(previous)
+    return previous
 
 
 def list_for(db: Session, template: Template) -> list[Logo]:
@@ -65,10 +76,14 @@ def list_names(db: Session, template: Template) -> dict[str, str]:
     return {logo_id: company for logo_id, company in db.execute(query).tuples() if logo_id}
 
 
+def safe_name(text: str) -> str:
+    """Название без символов, запрещённых в именах файлов."""
+    return re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", text).strip(". ") or "logo"
+
+
 def file_name(company: str, template: Template) -> str:
-    """Имя файла по названию компании без запрещённых символов."""
-    safe = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", company).strip(". ") or "logo"
-    return f"{safe}.{template.output_format}"
+    """Имя файла логотипа по названию компании."""
+    return f"{safe_name(company)}.{template.output_format}"
 
 
 def read_original(logo: Logo, template: Template) -> bytes:

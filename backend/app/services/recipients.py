@@ -110,11 +110,13 @@ def invite_by_email(db: Session, template: Template, email: str) -> Recipient:
 def invite_many(
     db: Session, template: Template, ids: list[str]
 ) -> tuple[list[Recipient], str | None]:
-    """Отправляет письма по очереди и останавливается на первой ошибке."""
+    """Шлёт письма по очереди, пропуская удалённые компании; на первой ошибке останавливается."""
+    query = select(Recipient).where(Recipient.template_id == template.id, Recipient.id.in_(ids))
+    found = {item.id: item for item in db.scalars(query)}
     sent: list[Recipient] = []
     for recipient_id in dict.fromkeys(ids):
-        recipient = get(db, template, recipient_id)
-        if not recipient.email:
+        recipient = found.get(recipient_id)
+        if recipient is None or not recipient.email:
             continue
         try:
             send_invite(db, template, recipient)

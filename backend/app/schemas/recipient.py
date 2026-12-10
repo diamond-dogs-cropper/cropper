@@ -20,6 +20,8 @@ Email = Annotated[
     ),
 ]
 MAX_BATCH = 500
+# nginx ограничивает число запросов, а не писем; фронтенд шлёт письма пачками по 10.
+MAX_INVITES = 10
 
 
 class RecipientIn(BaseModel):
@@ -63,7 +65,7 @@ class RecipientOut(BaseModel):
 class InviteBatchIn(BaseModel):
     """Компании, которым отправить письма."""
 
-    ids: list[str] = Field(min_length=1, max_length=MAX_BATCH)
+    ids: list[str] = Field(min_length=1, max_length=MAX_INVITES)
 
 
 class InviteBatchOut(BaseModel):
