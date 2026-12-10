@@ -48,11 +48,11 @@ def describe_progress(recipients: list[Recipient]) -> tuple[str, bool]:
 
     done = f"Готово {len(ready)} из {len(counted)}"
     if not waiting:
-        return f"{done} — все логотипы собраны", True
+        return f"{done} - все логотипы собраны", True
     names = ", ".join(waiting[:WAITING_SHOWN])
     rest = len(waiting) - WAITING_SHOWN
     more = f" и ещё {rest}" if rest > 0 else ""
-    return f"{done} · ждём: {names}{more}", False
+    return f"{done} - ждём: {names}{more}", False
 
 
 def choose_subject(

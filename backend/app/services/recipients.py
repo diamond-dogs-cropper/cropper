@@ -38,8 +38,8 @@ def find_public(db: Session, template: Template, recipient_id: str | None) -> Re
 
 
 def add(db: Session, template: Template, items: list[RecipientIn]) -> list[Recipient]:
-    # Одно now() на всю вставку перемешало бы порядок, поэтому время задаём сами с шагом.
     """Добавляет компании, сохраняя порядок из списка."""
+    # Одно now() на всю вставку перемешало бы порядок, поэтому время задаём сами с шагом.
     start = datetime.now(UTC)
     added = [
         Recipient(
@@ -79,7 +79,7 @@ def delete(db: Session, recipient: Recipient) -> None:
 def ensure_open(template: Template) -> None:
     """Ошибка 409, если сбор закрыт и письма отправлять нельзя."""
     if not template.is_open:
-        message = "Сбор закрыт — откройте его, чтобы отправить письма"
+        message = "Сбор закрыт. Откройте его, чтобы отправить письма"
         raise AppError(409, "collection_closed", message)
 
 

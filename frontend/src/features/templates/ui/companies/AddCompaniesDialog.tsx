@@ -45,7 +45,7 @@ export function AddCompaniesDialog({ existing, onAdd, onClose }: Readonly<AddCom
     <Dialog onClose={onClose} title="Добавить компании">
       <form className="add-companies" onSubmit={event => void submit(event)}>
         <label className="add-companies__label" htmlFor="company-list">
-          По одной компании на строку. Почту можно указать через запятую или точку с запятой — или
+          По одной компании на строку. Почту можно указать через запятую или точку с запятой. А можно
           вставить две колонки из Excel или Google Таблиц.
         </label>
         <textarea
@@ -59,7 +59,7 @@ export function AddCompaniesDialog({ existing, onAdd, onClose }: Readonly<AddCom
           <>
             <p className="add-companies__summary">
               Распознано: {formatCompanyCount(parsed.length)}
-              {duplicates > 0 ? ` · повторов: ${String(duplicates)}, они не отмечены` : ''}. Снимите
+              {duplicates > 0 ? ` - повторов: ${String(duplicates)}, они не отмечены` : ''}. Снимите
               галочку со строк, которые добавлять не нужно, например с заголовка таблицы.
             </p>
             <ul className="add-companies__preview">

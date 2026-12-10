@@ -78,7 +78,7 @@ function RowDetails({ recipient }: Readonly<{ recipient: Recipient }>) {
   return (
     <div className="company-row__info">
       <h3>{getCompanyName(recipient)}</h3>
-      {parts.length > 0 ? <p>{parts.join(' · ')}</p> : null}
+      {parts.length > 0 ? <p>{parts.join(' - ')}</p> : null}
       {recipient.note ? <p className="company-row__note">{recipient.note}</p> : null}
     </div>
   )

@@ -182,8 +182,8 @@ function NewTemplate({ source }: Readonly<{ source: Source | null }>) {
       backTo={source ? getTemplatePath(source.template.id) : routePaths.templates}
       subtitle={
         source
-          ? `Параметры взяты из «${source.template.name}». Поменяйте нужное — исходный шаблон и его ссылка останутся как есть.`
-          : 'Задайте плашку — справа сразу видно, как она будет выглядеть.'
+          ? `Параметры взяты из «${source.template.name}». Поменяйте нужное. Исходный шаблон и его ссылка останутся как есть.`
+          : 'Задайте плашку. Справа сразу видно, как она будет выглядеть.'
       }
       title={source ? 'Похожий шаблон' : 'Новый шаблон'}
     >

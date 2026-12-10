@@ -176,7 +176,7 @@ function TemplateHero({ created, onChange, onInvited, template }: Readonly<Templ
         </h1>
         <TemplateSpecs template={template} />
         <p className="template-hero__hint">
-          Параметры плашки после создания не меняются. Нужны другие —{' '}
+          Параметры плашки после создания не меняются. Если нужны другие,{' '}
           <Link to={getSimilarTemplatePath(template.id)} viewTransition>создайте похожий шаблон</Link>.
         </p>
         <div className="share-link">

@@ -81,7 +81,7 @@ async function bind(context: OperationContext, recipient: Recipient, logo: Logo)
 
 async function remove(context: OperationContext, recipient: Recipient) {
   const keepsLogo = recipient.logo
-    ? 'Присланный логотип останется — он появится как «Не из списка».'
+    ? 'Присланный логотип останется и появится как «Не из списка».'
     : 'Именная ссылка компании перестанет быть именной.'
   const isConfirmed = await context.confirm({
     action: 'Удалить',
