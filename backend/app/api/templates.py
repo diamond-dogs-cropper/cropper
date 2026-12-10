@@ -144,9 +144,8 @@ def download_archive(template_id: str, user: CurrentUser, db: DbSession) -> Stre
     template = templates.get_owned(db, user, template_id)
     # Список берём из базы сейчас: архив собирается после выхода из обработчика, без сессии базы.
     chunks = logos.stream_archive(logos.archive_entries(db, template), template)
-    return StreamingResponse(
-        chunks, media_type="application/zip", headers=disposition(f"{template.name}.zip")
-    )
+    name = f"{logos.safe_name(template.name)}.zip"
+    return StreamingResponse(chunks, media_type="application/zip", headers=disposition(name))
 
 
 @router.get("/{template_id}/logos/{logo_id}/file")

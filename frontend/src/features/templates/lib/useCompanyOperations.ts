@@ -36,6 +36,9 @@ function inviteNotice(recipients: Recipient[], sent: number, error: string | nul
   if (error) {
     return { text: `Отправлено ${String(sent)} из ${String(recipients.length)}. ${error}`, tone: 'error' }
   }
+  if (sent === 0) {
+    return { text: 'Письма не отправлены: список компаний изменился. Обновите страницу', tone: 'error' }
+  }
   if (recipients.length === 1) {
     return { text: `Письмо отправлено: «${getCompanyName(recipients[0])}»`, tone: 'success' }
   }
