@@ -31,7 +31,7 @@ export function InviteForm({ onInvited, template }: Readonly<InviteFormProps>) {
   }
 
   if (!template.is_open) {
-    return <p className="invite-form__note">Сбор закрыт — приглашения по почте недоступны.</p>
+    return <p className="invite-form__note">Сбор закрыт, приглашения по почте недоступны.</p>
   }
 
   return (
@@ -41,7 +41,7 @@ export function InviteForm({ onInvited, template }: Readonly<InviteFormProps>) {
         autoComplete="off"
         name="email"
         onChange={event => { setEmail(event.target.value) }}
-        placeholder="Пригласить по почте — добавим в список"
+        placeholder="Пригласить по почте (добавим в список)"
         required
         type="email"
         value={email}
@@ -51,7 +51,7 @@ export function InviteForm({ onInvited, template }: Readonly<InviteFormProps>) {
       </button>
       {state.status === 'sent' ? (
         <output className="invite-form__note invite-form__note--success">
-          Приглашение отправлено на {state.email}. Адрес добавлен в список компаний ниже — там
+          Приглашение отправлено на {state.email}. Адрес добавлен в список компаний ниже: там
           видно, прислали ли логотип.
         </output>
       ) : null}

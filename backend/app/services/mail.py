@@ -53,8 +53,8 @@ def build_invite(template: LogoTemplate, recipient: str, link: str) -> EmailMess
     message.set_content(
         f"Здравствуйте!\n\n"
         f"Вас просят прислать логотип компании для «{template.name}».\n"
-        f"Откройте ссылку, загрузите файл, обрежьте и разместите логотип — "
-        f"готовый файл сразу уйдёт организатору:\n\n{link}\n\n"
+        f"Откройте ссылку, загрузите файл, обрежьте и разместите логотип. "
+        f"Готовый файл сразу уйдёт организатору.\n\n{link}\n\n"
         f"Плашка {template.width} × {template.height} px, готовый файл "
         f"{FORMAT_LABELS[template.output_format]}, можно загрузить {upload_formats}.\n"
         f"Регистрация не нужна."

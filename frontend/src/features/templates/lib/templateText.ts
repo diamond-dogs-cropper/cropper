@@ -50,7 +50,7 @@ export function describeRowSummary(template: Template): string {
   const isUniform = top === right && top === bottom && top === left
   const padding = isUniform ? `${String(top)} px` : `${String(top)}/${String(right)}/${String(bottom)}/${String(left)} px`
 
-  return `${background} · отступы ${padding}`
+  return `${background} - отступы ${padding}`
 }
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', {

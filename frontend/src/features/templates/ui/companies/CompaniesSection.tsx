@@ -67,7 +67,7 @@ function EmptyLogos({ template }: Readonly<{ template: Template }>) {
     <div className="logos__empty">
       <PlateThumb box={{ height: 72, width: 128 }} template={template} />
       <p>
-        Логотипов пока нет. Отправьте ссылку компаниям — готовые файлы появятся здесь, уже{' '}
+        Логотипов пока нет. Отправьте ссылку компаниям, и готовые файлы появятся здесь, уже{' '}
         {template.width} × {template.height}&nbsp;px в {getFormatLabel(template.output_format)}.
       </p>
     </div>
@@ -78,8 +78,8 @@ function CompaniesIntro({ onAdd }: Readonly<{ onAdd: () => void }>) {
   return (
     <div className="companies-intro">
       <p>
-        <strong>Знаете, у кого собираете логотипы?</strong> Добавьте компании списком — будет видно,
-        кто ещё не прислал, а у каждой появится своя ссылка: файл сразу попадёт в её строку.
+        <strong>Знаете, у кого собираете логотипы?</strong> Добавьте компании списком: будет видно,
+        кто ещё не прислал, а у каждой появится своя ссылка, и файл сразу попадёт в её строку.
       </p>
       <button className="outline-button" onClick={onAdd} type="button">
         <PlusIcon />

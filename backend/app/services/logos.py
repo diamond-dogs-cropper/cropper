@@ -33,7 +33,7 @@ def save_png(
         previous = attach(db, logo, recipient)
         db.commit()
     except Exception:
-        # Записи нет — файл в хранилище больше никому не нужен.
+        # Записи нет, и файл в хранилище больше никому не нужен.
         delete_logo(template.id, logo.id)
         raise
     if previous is not None:

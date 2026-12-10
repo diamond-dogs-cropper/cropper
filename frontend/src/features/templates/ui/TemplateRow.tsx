@@ -40,7 +40,7 @@ export function TemplateRow({ template }: Readonly<{ template: Template }>) {
         <p>{describeRowSummary(template)}</p>
       </div>
       <p className="template-row__params">
-        {template.width} × {template.height}&nbsp;px · {getFormatLabel(template.output_format)}
+        {template.width} × {template.height}&nbsp;px - {getFormatLabel(template.output_format)}
       </p>
       <time className="template-row__date" dateTime={template.created_at}>
         {formatCreatedAt(template.created_at)}

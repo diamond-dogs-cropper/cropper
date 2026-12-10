@@ -20,7 +20,7 @@ export function TemplatePreview({ outputFormat, plate }: Readonly<TemplatePrevie
         <h2 id="template-preview-title">Предпросмотр плашки</h2>
         {plate ? (
           <span>
-            {plate.width} × {plate.height}&nbsp;px · {getFormatLabel(outputFormat)}
+            {plate.width} × {plate.height}&nbsp;px - {getFormatLabel(outputFormat)}
           </span>
         ) : null}
       </div>

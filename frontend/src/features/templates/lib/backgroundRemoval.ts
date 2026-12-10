@@ -147,7 +147,7 @@ function strongestNearby(source: ImageData, pixel: number, background: Uint8Clam
 
 // Край логотипа в файле смешан с фоном на несколько пикселей. Долю логотипа в пикселе считаем
 // по тому, насколько он отличается от фона относительно соседнего «чистого» цвета логотипа,
-// и вычитаем примесь фона — иначе остаётся светлая рваная кайма.
+// и вычитаем примесь фона, иначе остаётся светлая рваная кайма.
 function softenEdge(pixels: ImageData, source: ImageData, pixel: number, background: Uint8ClampedArray) {
   const { data } = pixels
   const index = pixel * 4

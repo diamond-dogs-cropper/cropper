@@ -224,7 +224,7 @@ export function hasOwnBackground(image: HTMLImageElement, plateColor: string | n
   return colorDistance(background, 0, plate) > BACKGROUND_TOLERANCE
 }
 
-// на большом фото обработка идёт секунды — в отдельном потоке страница не замирает
+// на большом фото обработка идёт секунды, а в отдельном потоке страница не замирает
 function clearInWorker(pixels: ImageData, background: Uint8ClampedArray): Promise<ImageData> {
   const worker = new Worker(new URL('backgroundWorker.ts', import.meta.url), { type: 'module' })
 

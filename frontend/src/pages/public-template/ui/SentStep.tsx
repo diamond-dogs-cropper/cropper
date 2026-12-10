@@ -32,7 +32,7 @@ export function SentStep({ crop, fileName, logo, onDownload, placement, sent, te
           <h2>{sent.company}</h2>
           <p className="recipient-sent__template">Шаблон: {template.name}</p>
           <p className="recipient-sent__file">
-            {fileName} · {template.width} × {template.height} px
+            {fileName} - {template.width} × {template.height} px
           </p>
           <p>
             Организатор получил логотип и название компании. Отправлять файл ещё раз не нужно.

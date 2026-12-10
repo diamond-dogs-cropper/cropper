@@ -32,7 +32,7 @@ export function UnboundLogoRow(props: Readonly<UnboundLogoRowProps>) {
       </div>
       <div className="company-row__info">
         <h3>{logo.company}</h3>
-        <p>Не привязан к компании из списка · {formatReceivedAt(logo.created_at)}</p>
+        <p>Не привязан к компании из списка - {formatReceivedAt(logo.created_at)}</p>
       </div>
       <span className="company-status company-status--unbound">Не из списка</span>
       <div className="company-row__actions">

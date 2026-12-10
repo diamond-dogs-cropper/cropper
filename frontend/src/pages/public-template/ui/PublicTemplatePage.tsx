@@ -63,9 +63,9 @@ const EDITOR_HINTS: TourHint[] = [
   { target: 'scale', text: 'Здесь размер логотипа. «Центрировать» вернёт его в центр плашки.' },
   {
     target: 'crop',
-    text: 'Пустые поля вокруг логотипа уже обрезаны автоматически. Если что-то срезалось или осталось лишнее — нажмите «Обрезать».',
+    text: 'Пустые поля вокруг логотипа уже обрезаны автоматически. Если что-то срезалось или осталось лишнее, нажмите «Обрезать».',
   },
-  { target: 'send', text: 'Укажите название компании и отправьте — файл сразу уйдёт организатору.' },
+  { target: 'send', text: 'Укажите название компании и отправьте. Файл сразу уйдёт организатору.' },
 ]
 
 const CROP_HINTS: TourHint[] = [
@@ -77,7 +77,7 @@ const CROP_HINTS: TourHint[] = [
     target: 'auto',
     text: 'Автообрезка сама находит края логотипа и убирает пустые поля. Нажмите, если сбили рамку.',
   },
-  { target: 'apply', text: 'Когда рамка на месте, примените обрезку — вернётесь к плашке.' },
+  { target: 'apply', text: 'Когда рамка на месте, примените обрезку, и вы вернётесь к плашке.' },
 ]
 
 const SNAP_DISTANCE = 0.01
@@ -321,7 +321,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
         <main className="recipient-main">
           <header className="recipient-title">
             <h1>Логотип отправлен</h1>
-            <p className="recipient-title__meta">{template.name} · Подготовка логотипа завершена</p>
+            <p className="recipient-title__meta">{template.name} - подготовка логотипа завершена</p>
           </header>
           <SentStep
             crop={crop}
@@ -395,8 +395,8 @@ function RecipientTitle({ hasLogo, template }: Readonly<{ hasLogo: boolean; temp
         <h1>{hasLogo ? 'Разместите и отправьте логотип' : 'Загрузите логотип'}</h1>
         <p className="recipient-title__meta">
           {template.name}
-          {template.recipient?.company ? ` · для компании «${template.recipient.company}»` : ''} ·{' '}
-          {template.width} × {template.height} px · {getFormatLabel(template.output_format)}
+          {template.recipient?.company ? ` - для компании «${template.recipient.company}»` : ''} -{' '}
+          {template.width} × {template.height} px - {getFormatLabel(template.output_format)}
         </p>
       </header>
 
@@ -404,7 +404,7 @@ function RecipientTitle({ hasLogo, template }: Readonly<{ hasLogo: boolean; temp
         <p className="recipient-resend">
           Вы уже прислали логотип{' '}
           {sentDate.format(new Date(template.recipient.logo_sent_at))}. Новый файл заменит
-          прежний — организатор увидит только последний.
+          прежний: организатор увидит только последний.
         </p>
       ) : null}
     </>
@@ -502,7 +502,7 @@ function UploadStep({ error, isPreparing, onSelect, template }: Readonly<UploadS
             <strong>{isPreparing ? 'Проверяем файл…' : 'Перетащите сюда логотип'}</strong>
             <span>или выберите файл на компьютере</span>
             <span className="primary-button" aria-hidden="true">Выбрать файл</span>
-            <small>{formats} · до 10 МБ</small>
+            <small>{formats} - до 10 МБ</small>
           </label>
         </div>
       </section>
@@ -632,7 +632,7 @@ function CropStep({ crop, logo, onApply, onChange, onReplace }: Readonly<CropSte
         <div className="recipient-workspace__head">
           <div>
             <h2>Обрежьте лишние поля</h2>
-            <p>{logo.fileName} · {logo.image.naturalWidth} × {logo.image.naturalHeight} px</p>
+            <p>{logo.fileName} - {logo.image.naturalWidth} × {logo.image.naturalHeight} px</p>
           </div>
           <button onClick={onReplace} type="button">Заменить файл</button>
         </div>
@@ -725,7 +725,7 @@ function BackgroundNotices({ background, hasBackground }: Readonly<BackgroundNot
       {hasBackground ? (
         <div className="recipient-warning">
           <p>
-            У логотипа свой фон — на плашке будет виден прямоугольник. Можно убрать его
+            У логотипа свой фон, поэтому на плашке будет виден прямоугольник. Можно убрать его
             автоматически или загрузить PNG с прозрачным фоном или SVG.
           </p>
           <button
