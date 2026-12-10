@@ -321,7 +321,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
         <main className="recipient-main">
           <header className="recipient-title">
             <h1>Логотип отправлен</h1>
-            <p className="recipient-title__meta">{template.name} - Подготовка логотипа завершена</p>
+            <p className="recipient-title__meta">{template.name} - подготовка логотипа завершена</p>
           </header>
           <SentStep
             crop={crop}

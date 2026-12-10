@@ -36,7 +36,7 @@ export function CompaniesBar(props: Readonly<CompaniesBarProps>) {
           onChange={onView}
           options={[
             { label: 'Список', value: 'list' },
-            { label: `Логотипы - ${String(logoCount)}`, value: 'logos' },
+            { label: `Логотипы (${String(logoCount)})`, value: 'logos' },
           ]}
           value={view}
         />
@@ -72,11 +72,11 @@ interface CompanyFiltersProps {
 export function CompanyFilters(props: Readonly<CompanyFiltersProps>) {
   const { counts, filter, inviteCount, isInviting, onFilter, onInvite } = props
   const options: { label: string; value: CompanyFilter }[] = [
-    { label: `Все - ${String(counts.all)}`, value: 'all' },
-    { label: `Ждём - ${String(counts.waiting)}`, value: 'waiting' },
-    { label: `Готово - ${String(counts.ready)}`, value: 'ready' },
+    { label: `Все (${String(counts.all)})`, value: 'all' },
+    { label: `Ждём (${String(counts.waiting)})`, value: 'waiting' },
+    { label: `Готово (${String(counts.ready)})`, value: 'ready' },
     ...(counts.unbound > 0
-      ? [{ label: `Не из списка - ${String(counts.unbound)}`, value: 'unbound' as const }]
+      ? [{ label: `Не из списка (${String(counts.unbound)})`, value: 'unbound' as const }]
       : []),
   ]
   return (
@@ -90,7 +90,7 @@ export function CompanyFilters(props: Readonly<CompanyFiltersProps>) {
       />
       {inviteCount > 0 ? (
         <button className="outline-button" disabled={isInviting} onClick={onInvite} type="button">
-          {isInviting ? 'Отправляем…' : `Отправить письма ждущим - ${String(inviteCount)}`}
+          {isInviting ? 'Отправляем…' : `Отправить письма ждущим (${String(inviteCount)})`}
         </button>
       ) : null}
     </div>

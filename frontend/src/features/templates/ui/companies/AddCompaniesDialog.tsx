@@ -59,7 +59,7 @@ export function AddCompaniesDialog({ existing, onAdd, onClose }: Readonly<AddCom
           <>
             <p className="add-companies__summary">
               Распознано: {formatCompanyCount(parsed.length)}
-              {duplicates > 0 ? ` - повторов: ${String(duplicates)}, они не отмечены` : ''}. Снимите
+              {duplicates > 0 ? `. Повторов: ${String(duplicates)}, они не отмечены` : ''}. Снимите
               галочку со строк, которые добавлять не нужно, например с заголовка таблицы.
             </p>
             <ul className="add-companies__preview">
