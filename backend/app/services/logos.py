@@ -22,26 +22,23 @@ def save_png(
     if not template.is_open:
         raise AppError(409, "collection_closed", "Сбор логотипов по этой ссылке закрыт")
 
-    width, height = png.read_size(data)
-    if (width, height) != (template.width, template.height):
-        raise AppError(
-            422,
-            "wrong_size",
-            f"Размер плашки должен быть {template.width}×{template.height} px, "
-            f"получено {width}×{height} px",
-        )
+    png.check(data, (template.width, template.height))
 
     logo = Logo(template_id=template.id, company=company, size_bytes=len(data))
     db.add(logo)
     db.flush()
     put_logo(template.id, logo.id, data)
+    previous = None
     if recipient is not None:
+        # Блокировка строки: две одновременные замены не удалят один и тот же прежний логотип.
+        db.refresh(recipient, with_for_update=True)
         previous = recipient.logo
         recipient.logo = logo
         if previous is not None:
-            delete_logo(template.id, previous.id)
             db.delete(previous)
     db.commit()
+    if previous is not None:
+        delete_logo(template.id, previous.id)
     return logo
 
 
@@ -99,7 +96,7 @@ def build_archive(db: Session, template: Template) -> bytes:
 
 
 def delete(db: Session, template: Template, logo: Logo) -> None:
-    """Удаляет логотип из хранилища и базы."""
-    delete_logo(template.id, logo.id)
+    """Удаляет логотип из базы, затем из хранилища."""
     db.delete(logo)
     db.commit()
+    delete_logo(template.id, logo.id)

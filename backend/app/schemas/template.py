@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from app.schemas.text import SINGLE_LINE
+
 MIN_SIDE = 32
 MAX_SIDE = 4000
 
@@ -15,7 +17,7 @@ UploadFormat = Literal["svg", "png", "jpg"]
 class TemplateIn(BaseModel):
     """Параметры нового шаблона."""
 
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    name: Annotated[str, SINGLE_LINE, StringConstraints(min_length=1, max_length=100)]
     description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
     width: int = Field(ge=MIN_SIDE, le=MAX_SIDE)
     height: int = Field(ge=MIN_SIDE, le=MAX_SIDE)
