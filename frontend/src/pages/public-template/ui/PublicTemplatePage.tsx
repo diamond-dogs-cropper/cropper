@@ -43,6 +43,9 @@ import { getErrorMessage } from '../../../shared/api/getErrorMessage'
 import { Brand } from '../../../shared/ui/Brand'
 import { FormField } from '../../../shared/ui/FormField'
 import { getErrorProps } from '../../../shared/ui/getErrorProps'
+import { useHistory } from '../../../features/templates/lib/useHistory'
+import { isTypingTarget, useKeyDown } from '../../../features/templates/lib/useKeyDown'
+import { EditorHistory, type HistoryControl } from './EditorHistory'
 import { Tour, type TourHint } from './Tour'
 import { LogoCanvas } from './LogoCanvas'
 import { SentStep } from './SentStep'
@@ -210,21 +213,33 @@ interface RecipientEditorProps {
 
 const sentDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' })
 
+interface EditorState {
+  crop: CropArea
+  noBackground: boolean
+  placement: Placement
+}
+
+const EMPTY_STATE: EditorState = { crop: FULL_CROP, noBackground: false, placement: CENTERED_PLACEMENT }
+
+function getInitialState(logo: LoadedLogo): EditorState {
+  return { crop: suggestCrop(logo.image), noBackground: false, placement: CENTERED_PLACEMENT }
+}
+
 function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProps>) {
   const [source, setSource] = useState<LoadedLogo | null>(null)
   const [cleaned, setCleaned] = useState<LoadedLogo | null>(null)
   const [backgroundError, setBackgroundError] = useState<string | null>(null)
   const [isRemovingBackground, setIsRemovingBackground] = useState(false)
   const [isCropping, setIsCropping] = useState(false)
-  const [crop, setCrop] = useState<CropArea>(FULL_CROP)
-  const [placement, setPlacement] = useState<Placement>(CENTERED_PLACEMENT)
+  const history = useHistory<EditorState>(EMPTY_STATE)
+  const { crop, noBackground, placement } = history.value
   const [fileError, setFileError] = useState<string | null>(null)
   const [exportError, setExportError] = useState<string | null>(null)
   const [isPreparing, setIsPreparing] = useState(false)
   const sending = useLogoSending(template.id, recipientId)
   const sent = sending.sent
   const selectionId = useRef(0)
-  const logo = cleaned ?? source
+  const logo = noBackground && cleaned ? cleaned : source
   useRevokeOnChange(source)
   useRevokeOnChange(cleaned)
 
@@ -244,8 +259,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
       setSource(nextLogo)
       setCleaned(null)
       setBackgroundError(null)
-      setCrop(suggestCrop(nextLogo.image))
-      setPlacement(CENTERED_PLACEMENT)
+      history.restart(getInitialState(nextLogo))
       setIsCropping(false)
     } catch (error) {
       if (selectionId.current === currentSelection) {
@@ -270,6 +284,10 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
     if (!source) {
       return
     }
+    if (cleaned) {
+      history.change(state => ({ ...state, noBackground: true }))
+      return
+    }
     const currentSelection = selectionId.current
     setBackgroundError(null)
     setIsRemovingBackground(true)
@@ -278,6 +296,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
       const result = await removeBackground(source)
       if (selectionId.current === currentSelection) {
         setCleaned(result)
+        history.change(state => ({ ...state, noBackground: true }))
       } else {
         URL.revokeObjectURL(result.url)
       }
@@ -305,6 +324,33 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
       setExportError(error instanceof Error ? error.message : 'Не удалось подготовить файл')
     }
   }
+
+  const historyControl: HistoryControl = {
+    canRedo: history.canRedo,
+    canUndo: history.canUndo,
+    onRedo: history.redo,
+    onReset: () => {
+      if (source) {
+        history.change(() => getInitialState(source))
+      }
+    },
+    onUndo: history.undo,
+  }
+
+  useKeyDown(event => {
+    if (!logo || sent || isTypingTarget(event.target) || !(event.ctrlKey || event.metaKey)) {
+      return
+    }
+    const key = event.key.toLowerCase()
+    if (key === 'z' || key === 'я' || key === 'y' || key === 'н') {
+      event.preventDefault()
+      if (event.shiftKey || key === 'y' || key === 'н') {
+        history.redo()
+      } else {
+        history.undo()
+      }
+    }
+  })
 
   // организатору всегда уходит PNG, в формат шаблона его переводит сервер при скачивании
   const preparePng = () => {
@@ -354,9 +400,10 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
         {logo && isCropping ? (
           <CropStep
             crop={crop}
+            history={historyControl}
             logo={logo}
             onApply={() => { setIsCropping(false) }}
-            onChange={setCrop}
+            onChange={(nextCrop, group) => { history.change(state => ({ ...state, crop: nextCrop }), group) }}
             onReplace={replaceFile}
           />
         ) : null}
@@ -364,14 +411,17 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
           <PlacementStep
             crop={crop}
             exportError={exportError}
+            history={historyControl}
             logo={logo}
-            onChange={setPlacement}
+            onChange={(nextPlacement, group) => {
+              history.change(state => ({ ...state, placement: nextPlacement }), group)
+            }}
             background={{
               error: backgroundError,
-              isRemoved: cleaned !== null,
+              isRemoved: noBackground && cleaned !== null,
               isRemoving: isRemovingBackground,
               onRemove: () => void clearBackground(),
-              onRestore: () => { setCleaned(null) },
+              onRestore: () => { history.change(state => ({ ...state, noBackground: false })) },
             }}
             onCrop={() => { setIsCropping(true) }}
             onDownload={() => void download()}
@@ -557,9 +607,10 @@ function TemplateRequirements({
 
 interface CropStepProps {
   crop: CropArea
+  history: HistoryControl
   logo: LoadedLogo
   onApply: () => void
-  onChange: (crop: CropArea) => void
+  onChange: (crop: CropArea, group?: string) => void
   onReplace: () => void
 }
 
@@ -572,9 +623,16 @@ interface CropInteraction {
   startY: number
 }
 
-function CropStep({ crop, logo, onApply, onChange, onReplace }: Readonly<CropStepProps>) {
+function CropStep({ crop, history, logo, onApply, onChange, onReplace }: Readonly<CropStepProps>) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const interaction = useRef<CropInteraction | null>(null)
+
+  useKeyDown(event => {
+    if (event.key === 'Enter' && !isTypingTarget(event.target) && !(event.target instanceof HTMLButtonElement)) {
+      event.preventDefault()
+      onApply()
+    }
+  })
 
   const beginInteraction = (
     mode: CropInteraction['mode'],
@@ -620,7 +678,7 @@ function CropStep({ crop, logo, onApply, onChange, onReplace }: Readonly<CropSte
       }
     }
 
-    onChange({ height, width, x, y })
+    onChange({ height, width, x, y }, 'frame')
   }
 
   const stopInteraction = () => {
@@ -679,8 +737,9 @@ function CropStep({ crop, logo, onApply, onChange, onReplace }: Readonly<CropSte
             </div>
           </div>
         </div>
+        <EditorHistory history={history} />
         <p className="recipient-workspace__hint">
-          Перетащите края рамки, чтобы убрать лишние поля. Сам логотип не обрезайте.
+          Перетащите края рамки, чтобы убрать лишние поля. Сам логотип не обрезайте. Enter применит обрезку.
         </p>
       </section>
 
@@ -756,9 +815,10 @@ interface PlacementStepProps {
   background: BackgroundControl
   crop: CropArea
   exportError: string | null
+  history: HistoryControl
   isSending: boolean
   logo: LoadedLogo
-  onChange: (placement: Placement) => void
+  onChange: (placement: Placement, group?: string) => void
   onCrop: () => void
   onDownload: () => void
   onReplace: () => void
@@ -795,6 +855,7 @@ function PlacementStep({
   background,
   crop,
   exportError,
+  history,
   isSending,
   logo,
   onChange,
@@ -821,6 +882,39 @@ function PlacementStep({
   const offsetX = Math.round((safeWidth - geometry.width) * (placement.x - 0.5))
   const offsetY = Math.round((safeHeight - geometry.height) * (placement.y - 0.5))
   const isStretched = logo.sourceFormat !== 'svg' && geometry.width / geometry.sourceWidth > MAX_STRETCH
+  const availableX = safeWidth - geometry.width
+  const availableY = safeHeight - geometry.height
+
+  useKeyDown(event => {
+    if (isTypingTarget(event.target) || event.ctrlKey || event.metaKey || event.altKey) {
+      return
+    }
+    const step = event.shiftKey ? 10 : 1
+    const shift = (position: number, available: number, pixels: number) =>
+      available > 0 ? Math.min(1, Math.max(0, position + pixels / available)) : position
+    const moves: Record<string, [number, number]> = {
+      ArrowDown: [0, step],
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+    }
+    const move = moves[event.key]
+    if (move) {
+      event.preventDefault()
+      onChange({
+        ...placement,
+        x: shift(placement.x, availableX, move[0]),
+        y: shift(placement.y, availableY, move[1]),
+      }, 'move-keys')
+      return
+    }
+    const zooms: Record<string, number> = { '+': 5, '-': -5, '=': 5, _: -5 }
+    const zoom = zooms[event.key]
+    if (zoom) {
+      event.preventDefault()
+      onChange({ ...placement, scale: Math.min(100, Math.max(20, placement.scale + zoom)) }, 'zoom-keys')
+    }
+  })
 
   const handlePointerDown: PointerEventHandler<HTMLDivElement> = event => {
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -841,8 +935,6 @@ function PlacementStep({
     }
 
     const bounds = plate.getBoundingClientRect()
-    const availableX = safeWidth - geometry.width
-    const availableY = safeHeight - geometry.height
     const deltaX = ((event.clientX - start.x) / bounds.width) * template.width
     const deltaY = ((event.clientY - start.y) / bounds.height) * template.height
     const x = availableX > 0 ? Math.min(1, Math.max(0, start.placement.x + deltaX / availableX)) : 0.5
@@ -852,7 +944,7 @@ function PlacementStep({
       ...placement,
       x: snapToCenter(x, availableX, template.width),
       y: snapToCenter(y, availableY, template.height),
-    })
+    }, 'drag')
   }
 
   return (
@@ -899,7 +991,7 @@ function PlacementStep({
             id="logo-scale"
             max="100"
             min="20"
-            onChange={event => { onChange({ ...placement, scale: Number(event.target.value) }) }}
+            onChange={event => { onChange({ ...placement, scale: Number(event.target.value) }, 'scale') }}
             type="range"
             value={placement.scale}
           />
@@ -909,8 +1001,10 @@ function PlacementStep({
           </button>
           <span>{describeOffset(offsetX, offsetY)}</span>
         </div>
+        <EditorHistory history={history} />
         <p className="recipient-workspace__hint">
-          Логотип можно перетаскивать. Оранжевая рамка — охранная зона, в готовый файл она не попадёт.
+          Логотип можно перетаскивать мышью или стрелками на клавиатуре (с Shift шаг 10 px), «+» и «−»
+          меняют размер. Оранжевая рамка — охранная зона, в готовый файл она не попадёт.
         </p>
         {isStretched ? (
           <p aria-atomic="true" aria-live="polite" className="recipient-warning">

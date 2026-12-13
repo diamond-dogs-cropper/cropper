@@ -2647,6 +2647,45 @@ legend.form-field__label {
   }
 }
 
+.editor-history {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.editor-history .outline-button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.editor-history .text-button {
+  margin-left: 6px;
+  font-size: 13px;
+}
+
+.editor-history button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.editor-history__keys {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.editor-history kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 12px;
+}
+
 .recipient-scale {
   margin-top: 16px;
   display: flex;
