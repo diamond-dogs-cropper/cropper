@@ -1,5 +1,6 @@
 export const routePaths = {
   home: '/',
+  guide: '/guide',
   login: '/login',
   register: '/register',
   publicTemplate: '/t/:templateId',

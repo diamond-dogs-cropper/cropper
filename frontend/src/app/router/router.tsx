@@ -36,6 +36,10 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        path: routePaths.guide,
+        lazy: () => import('../../pages/guide/ui/GuidePage'),
+      },
+      {
         path: routePaths.publicTemplate,
         lazy: () => import('../../pages/public-template/ui/PublicTemplatePage'),
       },
