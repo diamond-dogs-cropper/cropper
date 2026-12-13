@@ -33,6 +33,7 @@ export function AppLayout() {
             <div className="app-nav">
               <NavLink to={routePaths.home} end viewTransition>На главную</NavLink>
               <NavLink to={routePaths.templates} viewTransition>Мои шаблоны</NavLink>
+              <NavLink to={routePaths.guide} viewTransition>Инструкция</NavLink>
             </div>
             <div className="account-actions">
               <span>{email}</span>

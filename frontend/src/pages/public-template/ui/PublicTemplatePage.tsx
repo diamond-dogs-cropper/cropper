@@ -452,6 +452,7 @@ function RecipientHeader() {
       <Link aria-label="Cropper — на главную" className="recipient-header__brand" to={routePaths.home} viewTransition>
         <Brand label="Cropper" withMark />
       </Link>
+      <a href={`${routePaths.guide}#company`} rel="noreferrer" target="_blank">Инструкция</a>
     </header>
   )
 }

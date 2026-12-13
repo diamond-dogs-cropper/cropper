@@ -6,6 +6,9 @@ function getPageTitle(pathname: string, search: string): string {
   if (pathname === routePaths.home) {
     return 'Cropper — подготовка логотипов'
   }
+  if (pathname === routePaths.guide) {
+    return 'Инструкция — Cropper'
+  }
   if (pathname === routePaths.login) {
     return 'Вход — Cropper'
   }

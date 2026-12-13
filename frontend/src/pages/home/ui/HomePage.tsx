@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { SiteHeader } from '../../../widgets/site-header/ui/SiteHeader'
 import { ButtonLink } from '../../../shared/ui/ButtonLink'
 import { routePaths } from '../../../app/router/routePaths'
@@ -24,7 +25,12 @@ export function Component() {
   return (
     <div className="home-page">
       <SiteHeader
-        action={<ButtonLink to={routePaths.login}>Создать шаблон</ButtonLink>}
+        action={
+          <div className="home-nav">
+            <Link to={routePaths.guide} viewTransition>Инструкция</Link>
+            <ButtonLink to={routePaths.login}>Создать шаблон</ButtonLink>
+          </div>
+        }
         withMark
       />
 
@@ -80,6 +86,7 @@ export function Component() {
             Откройте ссылку на шаблон, которую прислал организатор. В ней уже заданы
             размер плашки, фон и отступы.
           </p>
+          <Link to={`${routePaths.guide}#company`} viewTransition>Как подготовить логотип</Link>
         </aside>
       </main>
     </div>

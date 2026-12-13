@@ -390,6 +390,35 @@ input:focus-visible {
   margin-top: 10px;
 }
 
+.participant-note a {
+  margin-top: 14px;
+  display: inline-block;
+  font-weight: 500;
+}
+
+.home-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.home-nav > a:not(.button-link) {
+  color: var(--muted);
+}
+
+.home-nav > a:not(.button-link):hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.recipient-header > a:not(.recipient-header__brand) {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
 .auth-layout {
   min-height: 100vh;
 }
