@@ -43,6 +43,22 @@ export async function register(credentials: Credentials): Promise<User> {
   return user
 }
 
+export async function requestPasswordReset(email: string): Promise<void> {
+  await apiRequest<undefined>(`${AUTH_URL}/forgot-password`, {
+    body: JSON.stringify({ email }),
+    method: 'POST',
+  })
+}
+
+export async function resetPassword(token: string, password: string): Promise<User> {
+  const user = await apiRequest<User>(`${AUTH_URL}/reset-password`, {
+    body: JSON.stringify({ password, token }),
+    method: 'POST',
+  })
+  currentUserRequest = Promise.resolve(user)
+  return user
+}
+
 export async function logout(): Promise<void> {
   await apiRequest<undefined>(`${AUTH_URL}/logout`, { method: 'POST' })
   currentUserRequest = Promise.resolve(null)

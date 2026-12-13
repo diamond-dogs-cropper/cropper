@@ -2,12 +2,12 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Response
+from fastapi import APIRouter, BackgroundTasks, Cookie, Response
 
 from app.api.deps import SESSION_COOKIE, CurrentUser, DbSession
 from app.config import settings
-from app.schemas.auth import Credentials, UserOut
-from app.services import auth
+from app.schemas.auth import Credentials, PasswordForgot, PasswordReset, UserOut
+from app.services import auth, reset_mail
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -36,6 +36,22 @@ def logout(
     if session:
         auth.end_session(db, session)
     response.delete_cookie(SESSION_COOKIE, path="/")
+
+
+@router.post("/forgot-password", status_code=204)
+def forgot_password(body: PasswordForgot, db: DbSession, background: BackgroundTasks) -> None:
+    """Шлёт ссылку для сброса; ответ одинаковый, есть такая почта или нет."""
+    reset = auth.start_reset(db, body.email)
+    if reset:
+        background.add_task(reset_mail.send_reset, *reset)
+
+
+@router.post("/reset-password")
+def reset_password(body: PasswordReset, db: DbSession, response: Response) -> UserOut:
+    """Меняет пароль по ссылке из письма, закрывает старые сессии и открывает новую."""
+    user = auth.reset_password(db, body.token, body.password)
+    set_session_cookie(response, auth.start_session(db, user))
+    return UserOut.model_validate(user)
 
 
 @router.get("/me")
