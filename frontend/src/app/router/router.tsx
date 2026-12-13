@@ -31,7 +31,20 @@ export const router = createBrowserRouter([
                 path: routePaths.register,
                 lazy: () => import('../../pages/register/ui/RegisterPage'),
               },
+              {
+                path: routePaths.forgotPassword,
+                lazy: () => import('../../pages/forgot-password/ui/ForgotPasswordPage'),
+              },
             ],
+          },
+        ],
+      },
+      {
+        element: <AuthLayout />,
+        children: [
+          {
+            path: routePaths.resetPassword,
+            lazy: () => import('../../pages/reset-password/ui/ResetPasswordPage'),
           },
         ],
       },

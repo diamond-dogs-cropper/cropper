@@ -6,6 +6,7 @@ interface AuthContextValue {
   logout: () => Promise<void>
   refresh: () => Promise<void>
   register: (credentials: Credentials) => Promise<void>
+  resetPassword: (token: string, password: string) => Promise<void>
   state: AuthState
 }
 

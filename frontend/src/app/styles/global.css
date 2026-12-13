@@ -509,6 +509,17 @@ input:focus-visible {
   cursor: pointer;
 }
 
+.auth-card__success {
+  margin: 0 0 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  display: block;
+  color: #1d6b57;
+  background: #e7f6f1;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .auth-form__options {
   display: flex;
   justify-content: space-between;
@@ -533,7 +544,6 @@ input:focus-visible {
   accent-color: var(--accent);
 }
 
-.disabled-link,
 .planned-links span {
   color: var(--accent);
 }

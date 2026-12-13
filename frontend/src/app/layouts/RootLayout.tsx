@@ -15,6 +15,12 @@ function getPageTitle(pathname: string, search: string): string {
   if (pathname === routePaths.register) {
     return 'Регистрация — Cropper'
   }
+  if (pathname === routePaths.forgotPassword) {
+    return 'Восстановление пароля — Cropper'
+  }
+  if (pathname.startsWith('/reset-password/')) {
+    return 'Новый пароль — Cropper'
+  }
   if (pathname === routePaths.templateNew) {
     return new URLSearchParams(search).has('from') ? 'Похожий шаблон — Cropper' : 'Новый шаблон — Cropper'
   }

@@ -5,6 +5,7 @@ import {
   logout as logoutRequest,
   refreshCurrentUser,
   register as registerRequest,
+  resetPassword as resetPasswordRequest,
 } from '../../features/auth/api/authApi'
 import { AuthContext } from '../../features/auth/model/AuthContext'
 import { clearTemplatesSnapshot } from '../../features/templates/api/templatesApi'
@@ -65,6 +66,12 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
     setState({ status: 'authenticated', user })
   }, [])
 
+  const resetPassword = useCallback(async (token: string, password: string) => {
+    const user = await resetPasswordRequest(token, password)
+    clearTemplatesSnapshot()
+    setState({ status: 'authenticated', user })
+  }, [])
+
   const logout = useCallback(async () => {
     await logoutRequest()
     clearTemplatesSnapshot()
@@ -72,8 +79,8 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
   }, [])
 
   const value = useMemo(
-    () => ({ login, logout, refresh, register, state }),
-    [login, logout, refresh, register, state],
+    () => ({ login, logout, refresh, register, resetPassword, state }),
+    [login, logout, refresh, register, resetPassword, state],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

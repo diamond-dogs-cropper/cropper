@@ -17,3 +17,16 @@ class UserOut(BaseModel):
 
     id: int
     email: str
+
+
+class PasswordForgot(BaseModel):
+    """Почта, на которую прислать ссылку для сброса пароля."""
+
+    email: EmailStr
+
+
+class PasswordReset(BaseModel):
+    """Токен из письма и новый пароль."""
+
+    token: str = Field(max_length=100)
+    password: str = Field(min_length=8, max_length=128)

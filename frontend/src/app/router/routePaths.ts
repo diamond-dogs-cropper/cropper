@@ -3,6 +3,8 @@ export const routePaths = {
   guide: '/guide',
   login: '/login',
   register: '/register',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password/:token',
   publicTemplate: '/t/:templateId',
   templates: '/templates',
   templateNew: '/templates/new',

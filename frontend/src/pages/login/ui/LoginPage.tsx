@@ -66,9 +66,7 @@ export function Component() {
             name="password"
           />
           <div className="auth-form__options auth-form__options--end">
-            <span className="disabled-link" title="Восстановления пароля пока нет">
-              Забыли пароль?
-            </span>
+            <Link to={routePaths.forgotPassword} viewTransition>Забыли пароль?</Link>
           </div>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <button className="primary-button" disabled={isPending} type="submit">
