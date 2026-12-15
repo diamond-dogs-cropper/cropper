@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet } from 'react-router-dom'
 import { getAuthErrorMessage } from '../../features/auth/lib/authError'
 import { useAuth } from '../../features/auth/model/useAuth'
 import { SiteHeader } from '../../widgets/site-header/ui/SiteHeader'
@@ -7,7 +7,6 @@ import { routePaths } from '../router/routePaths'
 
 export function AppLayout() {
   const { logout, state } = useAuth()
-  const navigate = useNavigate()
   const [isPending, setIsPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const email = state.status === 'authenticated' ? state.user.email : ''
@@ -16,9 +15,9 @@ export function AppLayout() {
     setError(null)
     setIsPending(true)
 
+    // После выхода RequireAuth сам переводит на страницу входа.
     try {
       await logout()
-      void navigate(routePaths.home, { replace: true, viewTransition: true })
     } catch (logoutError) {
       setError(getAuthErrorMessage(logoutError))
       setIsPending(false)
