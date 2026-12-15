@@ -1,3 +1,4 @@
+import { isTypingTarget, useKeyDown } from '../../../features/templates/lib/useKeyDown'
 import { RedoIcon, UndoIcon } from '../../../shared/ui/icons'
 
 export interface HistoryControl {
@@ -10,8 +11,27 @@ export interface HistoryControl {
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent)
 const MOD = isMac ? '⌘' : 'Ctrl+'
+const UNDO_KEYS = new Set(['z', 'я'])
+const REDO_KEYS = new Set(['y', 'н'])
 
 export function EditorHistory({ history }: Readonly<{ history: HistoryControl }>) {
+  useKeyDown(event => {
+    if (isTypingTarget(event.target) || !(event.ctrlKey || event.metaKey)) {
+      return
+    }
+    const key = event.key.toLowerCase()
+    const isRedo = REDO_KEYS.has(key) || (event.shiftKey && UNDO_KEYS.has(key))
+    if (!isRedo && !UNDO_KEYS.has(key)) {
+      return
+    }
+    event.preventDefault()
+    if (isRedo) {
+      history.onRedo()
+    } else {
+      history.onUndo()
+    }
+  })
+
   return (
     <div aria-label="История изменений" className="editor-history" role="toolbar">
       <button

@@ -402,18 +402,19 @@ input:focus-visible {
   gap: 24px;
   font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
-.home-nav > a:not(.button-link) {
+.home-nav__link {
   color: var(--muted);
 }
 
-.home-nav > a:not(.button-link):hover {
+.home-nav__link:hover {
   color: var(--accent);
   text-decoration: none;
 }
 
-.recipient-header > a:not(.recipient-header__brand) {
+.recipient-header__link {
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
@@ -635,6 +636,13 @@ input:focus-visible {
   font-size: 13px;
 }
 
+.account-actions > span {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .account-actions button {
   padding: 8px 14px;
   border: 1px solid var(--border);
@@ -682,6 +690,7 @@ input:focus-visible {
 
 .app-nav a {
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .app-nav a:where(:hover, .active) {
@@ -1255,7 +1264,9 @@ legend.form-field__label {
 
 .recipient-workspace__head > div:last-child {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  white-space: nowrap;
 }
 
 .recipient-stage {
@@ -1597,6 +1608,10 @@ legend.form-field__label {
   .steps-grid {
     grid-template-columns: 1fr;
   }
+
+  .account-actions > span {
+    display: none;
+  }
 }
 
 @media (width <= 560px) {
@@ -1611,9 +1626,13 @@ legend.form-field__label {
     width: min(100% - 32px, 1200px);
   }
 
-  .account-actions > span,
-  .app-nav > a:first-child {
+  .app-layout .brand__label {
     display: none;
+  }
+
+  .app-nav {
+    margin-right: 16px;
+    gap: 16px;
   }
 
   .auth-layout__content {
@@ -1650,6 +1669,32 @@ legend.form-field__label {
     display: block;
     float: none;
     margin-bottom: 8px;
+  }
+}
+
+@media (width <= 480px) {
+  .brand__label {
+    display: none;
+  }
+
+  .home-nav {
+    gap: 16px;
+  }
+
+  .home-nav .button-link {
+    padding: 0 14px;
+  }
+}
+
+@media (width <= 400px) {
+  .app-nav {
+    margin-right: 12px;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .account-actions button {
+    padding: 8px 10px;
   }
 }
 
@@ -1957,7 +2002,8 @@ legend.form-field__label {
   position: absolute;
   z-index: 10;
   bottom: calc(100% + 6px);
-  left: 50%;
+  left: var(--tooltip-left, 50%);
+  right: var(--tooltip-right, auto);
   padding: 5px 8px;
   border-radius: 6px;
   color: white;
@@ -1968,13 +2014,13 @@ legend.form-field__label {
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 2px);
+  transform: translate(var(--tooltip-shift, -50%), 2px);
   transition: opacity 120ms ease, transform 120ms ease;
 }
 
 [data-tooltip]:is(:hover, :focus-visible)::after {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(var(--tooltip-shift, -50%), 0);
   transition-delay: 250ms;
 }
 
@@ -2317,6 +2363,7 @@ legend.form-field__label {
 .logos__bar {
   margin-bottom: 16px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
@@ -2325,6 +2372,11 @@ legend.form-field__label {
   margin: 0 auto 0 0;
   font-size: 17px;
   font-weight: 600;
+}
+
+.logos__bar .search-field {
+  max-width: 320px;
+  flex: 1 1 180px;
 }
 
 .logos__count {
@@ -2463,13 +2515,13 @@ legend.form-field__label {
 }
 
 @media (width <= 680px) {
-  .list-toolbar,
-  .logos__bar {
+  .list-toolbar {
     flex-wrap: wrap;
   }
 
   .logos__bar .search-field {
-    width: 100%;
+    max-width: none;
+    flex-basis: 100%;
     order: 1;
   }
 
@@ -2656,7 +2708,7 @@ legend.form-field__label {
   font-size: 13px;
 }
 
-.editor-history .outline-button svg {
+.editor-history svg {
   width: 15px;
   height: 15px;
 }
@@ -3218,14 +3270,24 @@ legend.form-field__label {
   }
 }
 
-.company-row__actions [data-tooltip]::after {
-  right: 0;
-  left: auto;
-  transform: translate(0, 2px);
+.template-row__actions [data-tooltip],
+.company-row__actions [data-tooltip] {
+  --tooltip-left: auto;
+  --tooltip-right: 0;
+  --tooltip-shift: 0;
 }
 
-.company-row__actions [data-tooltip]:is(:hover, :focus-visible)::after {
-  transform: none;
+@media (width <= 680px) {
+  .template-hero__actions [data-tooltip] {
+    --tooltip-left: 0;
+    --tooltip-right: auto;
+    --tooltip-shift: 0;
+  }
+
+  .company-row__actions > [data-tooltip]:first-child {
+    --tooltip-left: 0;
+    --tooltip-right: auto;
+  }
 }
 
 .primary-button--danger {
@@ -3363,6 +3425,21 @@ legend.form-field__label {
     right: auto;
     left: 0;
     width: min(280px, calc(100vw - 48px));
+  }
+}
+
+@media (width <= 400px) {
+  .company-row__actions:has(.picker) {
+    flex-wrap: wrap;
+  }
+
+  .picker {
+    flex-basis: 100%;
+  }
+
+  .company-row__actions:has(.picker) > [data-tooltip] {
+    --tooltip-left: 0;
+    --tooltip-right: auto;
   }
 }
 
