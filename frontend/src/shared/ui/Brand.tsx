@@ -7,7 +7,7 @@ export function Brand({ label, withMark = false }: Readonly<BrandProps>) {
   return (
     <span className="brand">
       {withMark ? <span className="brand__mark" aria-hidden="true" /> : null}
-      <span>{label}</span>
+      <span className="brand__label">{label}</span>
     </span>
   )
 }

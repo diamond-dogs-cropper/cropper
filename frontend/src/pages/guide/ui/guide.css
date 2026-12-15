@@ -449,6 +449,7 @@ html:has(.guide-page) {
   border: 1px solid var(--border);
   border-radius: 12px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   background: var(--surface);
   box-shadow: 0 6px 24px rgb(39 51 75 / 6%);
@@ -605,7 +606,7 @@ html:has(.guide-page) {
 
 .mock-logos {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -1139,6 +1140,14 @@ html:has(.guide-page) {
     margin-left: 0;
   }
 
+  .mock-link {
+    flex-wrap: wrap;
+  }
+
+  .mock-logos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .mock-companies li {
     grid-template-columns: 56px minmax(0, 1fr);
     gap: 6px 12px;
@@ -1152,5 +1161,22 @@ html:has(.guide-page) {
   .guide-cta {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (width <= 480px) {
+  .guide-chapter__head {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .guide-chapter__head h2 {
+    font-size: 26px;
+  }
+}
+
+@media (width <= 400px) {
+  .mock-logos > span {
+    font-size: 12px;
   }
 }
