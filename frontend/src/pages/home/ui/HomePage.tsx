@@ -27,7 +27,7 @@ export function Component() {
       <SiteHeader
         action={
           <div className="home-nav">
-            <Link to={routePaths.guide} viewTransition>Инструкция</Link>
+            <Link className="home-nav__link" to={routePaths.guide} viewTransition>Инструкция</Link>
             <ButtonLink to={routePaths.login}>Создать шаблон</ButtonLink>
           </div>
         }

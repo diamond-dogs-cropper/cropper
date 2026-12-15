@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { routePaths } from '../../../app/router/routePaths'
-import { getPublicTemplate, uploadLogo } from '../../../features/templates/api/publicTemplatesApi'
+import { getPublicTemplate } from '../../../features/templates/api/publicTemplatesApi'
 import {
   CENTERED_PLACEMENT,
   FULL_CROP,
@@ -33,13 +33,8 @@ import {
   describeUploadFormats,
   getFormatLabel,
 } from '../../../features/templates/lib/templateText'
-import type {
-  Logo,
-  PublicTemplate,
-  Template,
-} from '../../../features/templates/model/templates.types'
+import type { PublicTemplate, Template } from '../../../features/templates/model/templates.types'
 import { ApiError, HTTP_NOT_FOUND } from '../../../shared/api/apiClient'
-import { getErrorMessage } from '../../../shared/api/getErrorMessage'
 import { Brand } from '../../../shared/ui/Brand'
 import { FormField } from '../../../shared/ui/FormField'
 import { getErrorProps } from '../../../shared/ui/getErrorProps'
@@ -49,6 +44,7 @@ import { EditorHistory, type HistoryControl } from './EditorHistory'
 import { Tour, type TourHint } from './Tour'
 import { LogoCanvas } from './LogoCanvas'
 import { SentStep } from './SentStep'
+import { useLogoSending } from './useLogoSending'
 
 type LoadStatus =
   | { status: 'loading' }
@@ -85,6 +81,12 @@ const CROP_HINTS: TourHint[] = [
 
 const SNAP_DISTANCE = 0.01
 const MAX_STRETCH = 1.5
+const MIN_SCALE = 20
+const MAX_SCALE = 100
+
+function shiftPosition(position: number, available: number, pixels: number): number {
+  return available > 0 ? Math.min(1, Math.max(0, position + pixels / available)) : position
+}
 
 function snapToCenter(position: number, available: number, size: number): number {
   return Math.abs((position - 0.5) * available) < size * SNAP_DISTANCE ? 0.5 : position
@@ -239,7 +241,8 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
   const sending = useLogoSending(template.id, recipientId)
   const sent = sending.sent
   const selectionId = useRef(0)
-  const logo = noBackground && cleaned ? cleaned : source
+  const isBackgroundRemoved = noBackground && cleaned !== null
+  const logo = isBackgroundRemoved ? cleaned : source
   useRevokeOnChange(source)
   useRevokeOnChange(cleaned)
 
@@ -337,21 +340,6 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
     onUndo: history.undo,
   }
 
-  useKeyDown(event => {
-    if (!logo || sent || isTypingTarget(event.target) || !(event.ctrlKey || event.metaKey)) {
-      return
-    }
-    const key = event.key.toLowerCase()
-    if (key === 'z' || key === 'я' || key === 'y' || key === 'н') {
-      event.preventDefault()
-      if (event.shiftKey || key === 'y' || key === 'н') {
-        history.redo()
-      } else {
-        history.undo()
-      }
-    }
-  })
-
   // организатору всегда уходит PNG, в формат шаблона его переводит сервер при скачивании
   const preparePng = () => {
     if (!logo) {
@@ -418,7 +406,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
             }}
             background={{
               error: backgroundError,
-              isRemoved: noBackground && cleaned !== null,
+              isRemoved: isBackgroundRemoved,
               isRemoving: isRemovingBackground,
               onRemove: () => void clearBackground(),
               onRestore: () => { history.change(state => ({ ...state, noBackground: false })) },
@@ -471,38 +459,15 @@ function useRevokeOnChange(logo: LoadedLogo | null) {
   }, [logo])
 }
 
-function useLogoSending(templateId: string, recipientId: string | null) {
-  const [error, setError] = useState<string | null>(null)
-  const [isSending, setIsSending] = useState(false)
-  const [sent, setSent] = useState<Logo | null>(null)
-
-  async function send(company: string, preparePng: () => Promise<Blob>) {
-    setError(null)
-    setIsSending(true)
-
-    try {
-      setSent(await uploadLogo(templateId, recipientId, company, await preparePng()))
-    } catch (requestError) {
-      setError(
-        requestError instanceof ApiError
-          ? getErrorMessage(requestError)
-          : 'Не удалось отправить логотип. Попробуйте ещё раз.',
-      )
-    } finally {
-      setIsSending(false)
-    }
-  }
-
-  return { error, isSending, send, sent }
-}
-
 function RecipientHeader() {
   return (
     <header className="recipient-header">
       <Link aria-label="Cropper — на главную" className="recipient-header__brand" to={routePaths.home} viewTransition>
         <Brand label="Cropper" withMark />
       </Link>
-      <a href={`${routePaths.guide}#company`} rel="noreferrer" target="_blank">Инструкция</a>
+      <a className="recipient-header__link" href={`${routePaths.guide}#company`} rel="noreferrer" target="_blank">
+        Инструкция
+      </a>
     </header>
   )
 }
@@ -890,9 +855,7 @@ function PlacementStep({
       return
     }
     const step = event.shiftKey ? 10 : 1
-    const shift = (position: number, available: number, pixels: number) =>
-      available > 0 ? Math.min(1, Math.max(0, position + pixels / available)) : position
-    const moves: Record<string, [number, number]> = {
+    const moves: Partial<Record<string, [number, number]>> = {
       ArrowDown: [0, step],
       ArrowLeft: [-step, 0],
       ArrowRight: [step, 0],
@@ -903,16 +866,16 @@ function PlacementStep({
       event.preventDefault()
       onChange({
         ...placement,
-        x: shift(placement.x, availableX, move[0]),
-        y: shift(placement.y, availableY, move[1]),
+        x: shiftPosition(placement.x, availableX, move[0]),
+        y: shiftPosition(placement.y, availableY, move[1]),
       }, 'move-keys')
       return
     }
-    const zooms: Record<string, number> = { '+': 5, '-': -5, '=': 5, _: -5 }
+    const zooms: Partial<Record<string, number>> = { '+': 5, '-': -5, '=': 5, _: -5 }
     const zoom = zooms[event.key]
-    if (zoom) {
+    if (zoom !== undefined) {
       event.preventDefault()
-      onChange({ ...placement, scale: Math.min(100, Math.max(20, placement.scale + zoom)) }, 'zoom-keys')
+      onChange({ ...placement, scale: Math.min(MAX_SCALE, Math.max(MIN_SCALE, placement.scale + zoom)) }, 'zoom-keys')
     }
   })
 
@@ -989,8 +952,8 @@ function PlacementStep({
           <label htmlFor="logo-scale">Размер</label>
           <input
             id="logo-scale"
-            max="100"
-            min="20"
+            max={MAX_SCALE}
+            min={MIN_SCALE}
             onChange={event => { onChange({ ...placement, scale: Number(event.target.value) }, 'scale') }}
             type="range"
             value={placement.scale}

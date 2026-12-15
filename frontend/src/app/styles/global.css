@@ -404,16 +404,16 @@ input:focus-visible {
   font-weight: 500;
 }
 
-.home-nav > a:not(.button-link) {
+.home-nav__link {
   color: var(--muted);
 }
 
-.home-nav > a:not(.button-link):hover {
+.home-nav__link:hover {
   color: var(--accent);
   text-decoration: none;
 }
 
-.recipient-header > a:not(.recipient-header__brand) {
+.recipient-header__link {
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
@@ -2656,7 +2656,7 @@ legend.form-field__label {
   font-size: 13px;
 }
 
-.editor-history .outline-button svg {
+.editor-history svg {
   width: 15px;
   height: 15px;
 }

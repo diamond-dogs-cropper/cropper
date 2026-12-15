@@ -43,7 +43,7 @@ export function FlowFigure() {
         <li key={step.title}>
           <span className="guide-flow__icon">{step.icon}</span>
           <strong>{step.title}</strong>
-          <span>{step.who}</span>
+          <span className="guide-flow__who">{step.who}</span>
         </li>
       ))}
     </ol>
@@ -75,23 +75,23 @@ export function LinkFigure() {
     <Figure caption="Одна общая ссылка подходит всем. Именная ссылка есть у каждой компании из списка.">
       <div className="mock-window">
         <div className="mock-link">
-          <span>cropper.ru/t/7f3a…</span>
+          <span className="mock-link__value">cropper.ru/t/7f3a…</span>
           <span className="mock-button"><DuplicateIcon />Скопировать ссылку</span>
         </div>
         <div className="mock-link mock-link--invite">
-          <span><MailIcon />pr@orbit.ru</span>
+          <span className="mock-link__value"><MailIcon />pr@orbit.ru</span>
           <span className="mock-button mock-button--outline">Отправить</span>
         </div>
         <div className="link-kinds">
           <div>
             <LinkIcon />
             <strong>Общая</strong>
-            <span>Компания сама пишет своё название</span>
+            <span className="link-kinds__note">Компания сама пишет своё название</span>
           </div>
           <div>
             <LinkIcon />
             <strong>Именная</strong>
-            <span>Логотип сразу попадает в строку компании</span>
+            <span className="link-kinds__note">Логотип сразу попадает в строку компании</span>
           </div>
         </div>
       </div>
@@ -162,7 +162,7 @@ export function LogosFigure() {
         </div>
         <div className="mock-toggle">
           <span className="mock-toggle__track" />
-          Сообщать о новых логотипах на почту
+          <span>Сообщать о новых логотипах на почту</span>
         </div>
       </div>
     </Figure>
@@ -208,7 +208,10 @@ export function CropFigure() {
       <div className="mini-crop">
         <SampleLogo />
         <span className="mini-crop__frame">
-          <i /><i /><i /><i />
+          <i className="mini-crop__corner mini-crop__corner--top-left" />
+          <i className="mini-crop__corner mini-crop__corner--top-right" />
+          <i className="mini-crop__corner mini-crop__corner--bottom-left" />
+          <i className="mini-crop__corner mini-crop__corner--bottom-right" />
         </span>
       </div>
     </div>
