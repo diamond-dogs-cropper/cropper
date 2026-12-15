@@ -10,12 +10,12 @@ import {
 } from '../../lib/companies'
 import { getFormatLabel } from '../../lib/templateText'
 import { useCopyLink } from '../../lib/useCopyLink'
-import type { Recipient, RecipientChanges, Template } from '../../model/templates.types'
+import type { Logo, Recipient, RecipientChanges, Template } from '../../model/templates.types'
 
 export interface CompanyActions {
   onChange: (recipient: Recipient, changes: RecipientChanges) => void
   onDelete: (recipient: Recipient) => void
-  onDeleteLogo: (recipient: Recipient) => void
+  onDeleteLogo: (recipient: Recipient, logo: Logo) => void
   onEdit: (recipient: Recipient) => void
   onInvite: (recipients: Recipient[]) => void
 }
@@ -32,11 +32,12 @@ function buildMenu(recipient: Recipient, actions: CompanyActions, copy: () => vo
     { label: 'Изменить или добавить заметку', onSelect: () => { actions.onEdit(recipient) } },
   ]
   const mark = (value: Recipient['mark']) => () => { actions.onChange(recipient, { mark: value }) }
+  const { logo } = recipient
 
-  if (recipient.logo) {
+  if (logo) {
     items.push(
       { label: 'Скопировать ссылку для замены', onSelect: copy },
-      { label: 'Удалить логотип', onSelect: () => { actions.onDeleteLogo(recipient) }, tone: 'danger' },
+      { label: 'Удалить логотип', onSelect: () => { actions.onDeleteLogo(recipient, logo) }, tone: 'danger' },
     )
   } else {
     items.push(

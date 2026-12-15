@@ -51,3 +51,14 @@ Open `http://localhost`. This mode does not provide Vite HMR, so use the split s
 npm run lint
 npm run build
 ```
+
+## Tests
+
+Vitest with Testing Library and jsdom. Tests live next to the code (`*.test.ts`, `*.test.tsx`), shared helpers are in `src/test/`.
+
+```bash
+npm test
+npm run coverage
+```
+
+`npm run coverage` prints coverage and writes `coverage/lcov.info` for SonarQube.

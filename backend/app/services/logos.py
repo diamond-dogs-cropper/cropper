@@ -73,7 +73,7 @@ def list_names(db: Session, template: Template) -> dict[str, str]:
     query = select(Recipient.logo_id, Recipient.company).where(
         Recipient.template_id == template.id, Recipient.company != ""
     )
-    return {logo_id: company for logo_id, company in db.execute(query).tuples() if logo_id}
+    return {logo_id: company for logo_id, company in db.execute(query) if logo_id}
 
 
 def safe_name(text: str) -> str:
@@ -99,6 +99,7 @@ def read_file(logo: Logo, template: Template) -> bytes:
 
 def archive_entries(db: Session, template: Template) -> list[tuple[str, Logo]]:
     """Логотипы шаблона с именами файлов в архиве; повторы имён получают номер."""
+    # Регистр не различаем: на Windows и macOS «Лого.png» и «лого.png» — один файл.
     used: set[str] = set()
     names = list_names(db, template)
     entries: list[tuple[str, Logo]] = []
@@ -106,10 +107,10 @@ def archive_entries(db: Session, template: Template) -> list[tuple[str, Logo]]:
         name = file_name(names.get(logo.id, logo.company), template)
         stem, extension = name.rsplit(".", 1)
         number = 1
-        while name in used:
+        while name.casefold() in used:
             number += 1
             name = f"{stem} ({number}).{extension}"
-        used.add(name)
+        used.add(name.casefold())
         entries.append((name, logo))
     return entries
 

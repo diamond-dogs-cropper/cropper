@@ -12,13 +12,10 @@ export function describeBackground(color: string | null): string {
   return color === '#FFFFFF' ? 'белый #FFFFFF' : color
 }
 
-export function describeUploadFormats(formats: Template['upload_formats']): string {
-  const labels = formats.map(format => format.toUpperCase())
-  if (labels.length === 1) {
-    return labels[0]
-  }
+const formatList = new Intl.ListFormat('ru-RU', { type: 'disjunction' })
 
-  return `${labels.slice(0, -1).join(', ')} или ${labels.at(-1) ?? ''}`
+export function describeUploadFormats(formats: Template['upload_formats']): string {
+  return formatList.format(formats.map(format => format.toUpperCase()))
 }
 
 export function describePadding(template: Template): string {
@@ -60,10 +57,9 @@ const dateFormat = new Intl.DateTimeFormat('ru-RU', {
 })
 
 export function formatCreatedAt(value: string): string {
-  const parts = dateFormat.formatToParts(new Date(value))
-  const part = (type: string) => parts.find(item => item.type === type)?.value ?? ''
+  const parts = Object.fromEntries(dateFormat.formatToParts(new Date(value)).map(part => [part.type, part.value]))
 
-  return `${part('day')} ${part('month').replace('.', '')} ${part('year')}`
+  return `${parts.day} ${parts.month.replace('.', '')} ${parts.year}`
 }
 
 const timeFormat = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' })
@@ -76,7 +72,7 @@ export function formatReceivedAt(value: string): string {
   return `${isToday ? 'Сегодня' : dayFormat.format(date)}, ${timeFormat.format(date)}`
 }
 
-const pluralRules =new Intl.PluralRules('ru-RU')
+const pluralRules = new Intl.PluralRules('ru-RU')
 const templateWords: Record<string, string> = {
   few: 'шаблона',
   many: 'шаблонов',

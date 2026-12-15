@@ -37,6 +37,7 @@ import type { PublicTemplate, Template } from '../../../features/templates/model
 import { ApiError, HTTP_NOT_FOUND } from '../../../shared/api/apiClient'
 import { Brand } from '../../../shared/ui/Brand'
 import { FormField } from '../../../shared/ui/FormField'
+import { getErrorText } from '../../../shared/lib/getErrorText'
 import { getErrorProps } from '../../../shared/ui/getErrorProps'
 import { useHistory } from '../../../features/templates/lib/useHistory'
 import { isTypingTarget, useKeyDown } from '../../../features/templates/lib/useKeyDown'
@@ -266,7 +267,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
       setIsCropping(false)
     } catch (error) {
       if (selectionId.current === currentSelection) {
-        setFileError(error instanceof Error ? error.message : 'Не удалось прочитать файл')
+        setFileError(getErrorText(error, 'Не удалось прочитать файл'))
       }
     } finally {
       if (selectionId.current === currentSelection) {
@@ -283,10 +284,8 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
     setExportError(null)
   }
 
-  async function clearBackground() {
-    if (!source) {
-      return
-    }
+  // Кнопка «Убрать фон» видна, только пока на плашке исходный файл, поэтому current — это source.
+  async function clearBackground(current: LoadedLogo) {
     if (cleaned) {
       history.change(state => ({ ...state, noBackground: true }))
       return
@@ -296,7 +295,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
     setIsRemovingBackground(true)
 
     try {
-      const result = await removeBackground(source)
+      const result = await removeBackground(current)
       if (selectionId.current === currentSelection) {
         setCleaned(result)
         history.change(state => ({ ...state, noBackground: true }))
@@ -304,27 +303,26 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
         URL.revokeObjectURL(result.url)
       }
     } catch (error) {
-      setBackgroundError(error instanceof Error ? error.message : 'Не удалось убрать фон')
+      if (selectionId.current === currentSelection) {
+        setBackgroundError(getErrorText(error, 'Не удалось убрать фон'))
+      }
     } finally {
       setIsRemovingBackground(false)
     }
   }
 
-  async function download() {
-    if (!logo) {
-      return
-    }
+  async function download(current: LoadedLogo) {
     setExportError(null)
 
     try {
-      const url = URL.createObjectURL(await exportLogo({ crop, logo, placement, template }))
+      const url = URL.createObjectURL(await exportLogo({ logo: current, crop, placement, template }))
       const link = document.createElement('a')
       link.href = url
-      link.download = getDownloadName(logo.fileName, template)
+      link.download = getDownloadName(current.fileName, template)
       link.click()
       setTimeout(() => { URL.revokeObjectURL(url) }, 1000)
     } catch (error) {
-      setExportError(error instanceof Error ? error.message : 'Не удалось подготовить файл')
+      setExportError(getErrorText(error, 'Не удалось подготовить файл'))
     }
   }
 
@@ -332,21 +330,12 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
     canRedo: history.canRedo,
     canUndo: history.canUndo,
     onRedo: history.redo,
-    onReset: () => {
-      if (source) {
-        history.change(() => getInitialState(source))
-      }
-    },
+    onReset: history.reset,
     onUndo: history.undo,
   }
 
   // организатору всегда уходит PNG, в формат шаблона его переводит сервер при скачивании
-  const preparePng = () => {
-    if (!logo) {
-      return Promise.reject(new Error('Логотип не загружен'))
-    }
-    return exportLogo({ crop, logo, placement, template }, 'png')
-  }
+  const preparePng = (current: LoadedLogo) => () => exportLogo({ logo: current, crop, placement, template }, 'png')
 
   if (sent && logo) {
     return (
@@ -361,7 +350,7 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
             crop={crop}
             fileName={getDownloadName(logo.fileName, template)}
             logo={logo}
-            onDownload={() => void download()}
+            onDownload={() => void download(logo)}
             placement={placement}
             sent={sent}
             template={template}
@@ -408,13 +397,13 @@ function RecipientEditor({ recipientId, template }: Readonly<RecipientEditorProp
               error: backgroundError,
               isRemoved: isBackgroundRemoved,
               isRemoving: isRemovingBackground,
-              onRemove: () => void clearBackground(),
+              onRemove: () => void clearBackground(logo),
               onRestore: () => { history.change(state => ({ ...state, noBackground: false })) },
             }}
             onCrop={() => { setIsCropping(true) }}
-            onDownload={() => void download()}
+            onDownload={() => void download(logo)}
             onReplace={replaceFile}
-            onSend={company => void sending.send(company, preparePng)}
+            onSend={company => void sending.send(company, preparePng(logo))}
             placement={placement}
             sendError={sending.error}
             isSending={sending.isSending}

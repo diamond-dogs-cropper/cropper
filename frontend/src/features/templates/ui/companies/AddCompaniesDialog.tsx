@@ -67,7 +67,7 @@ export function AddCompaniesDialog({ existing, onAdd, onClose }: Readonly<AddCom
                 <li key={item.line}>
                   <label>
                     <input
-                      aria-label={item.company || (item.email ?? '') || 'Строка'}
+                      aria-label={`${item.company} ${item.email ?? ''}`.trim()}
                       checked={isChecked(item.line, item.duplicate)}
                       onChange={event => { setOverrides({ ...overrides, [item.line]: event.target.checked }) }
                       }
