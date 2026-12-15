@@ -32,9 +32,12 @@ uv run alembic upgrade head
 ## Тесты
 
 pytest на отдельной базе PostgreSQL: тесты стирают её целиком. Хранилище и почта подменяются в памяти.
-Адрес базы — `TEST_DATABASE_URL` или файл `.env.test`:
+Адрес базы — `TEST_DATABASE_URL` или файл `.env.test`. Временная база в памяти контейнера, как в CI
+(без пароля, только на `127.0.0.1`):
 
 ```bash
-echo 'TEST_DATABASE_URL=postgresql+psycopg://cropper:cropper@localhost:55432/cropper_test' > .env.test
+docker run -d --name cropper-test-pg --tmpfs /var/lib/postgresql:rw -p 127.0.0.1:55432:5432 \
+  -e POSTGRES_USER=cropper -e POSTGRES_DB=cropper_test -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18-alpine
+echo 'TEST_DATABASE_URL=postgresql+psycopg://cropper@localhost:55432/cropper_test' > .env.test
 uv run pytest --cov=app --cov=migrations --cov-report=term-missing
 ```
