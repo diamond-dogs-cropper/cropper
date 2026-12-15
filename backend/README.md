@@ -28,3 +28,13 @@ uv run alembic upgrade head
 ```
 
 Новые модели добавляйте в `app/models/__init__.py`, иначе автогенерация их не увидит.
+
+## Тесты
+
+pytest на отдельной базе PostgreSQL: тесты стирают её целиком. Хранилище и почта подменяются в памяти.
+Адрес базы — `TEST_DATABASE_URL` или файл `.env.test`:
+
+```bash
+echo 'TEST_DATABASE_URL=postgresql+psycopg://cropper:cropper@localhost:55432/cropper_test' > .env.test
+uv run pytest --cov=app --cov=migrations --cov-report=term-missing
+```

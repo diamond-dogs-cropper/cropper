@@ -127,9 +127,7 @@ def send_logo_notice(template_id: str, logo_id: str, *, is_replacement: bool) ->
         logo = db.get(Logo, logo_id)
         if template is None or logo is None:
             return
-        owner = db.get(User, template.owner_id)
-        if owner is None:
-            return
+        owner = db.get_one(User, template.owner_id)
         recipients = list(
             db.scalars(
                 select(Recipient)

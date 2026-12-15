@@ -17,11 +17,13 @@ export function PasswordField({
 }: Readonly<PasswordFieldProps>) {
   const [isVisible, setIsVisible] = useState(false)
 
+  // Кнопка и подсказка стоят вне <label>, иначе они попадают в имя поля для скринридера.
   return (
-    <label className="field" htmlFor={id}>
-      <span className="field__label">{label}</span>
+    <div className="field">
+      <label className="field__label" htmlFor={id}>{label}</label>
       <span className="password-input">
         <input
+          aria-describedby={hint ? `${id}-hint` : undefined}
           autoComplete={autoComplete}
           id={id}
           maxLength={128}
@@ -39,7 +41,7 @@ export function PasswordField({
           {isVisible ? 'Скрыть' : 'Показать'}
         </button>
       </span>
-      {hint ? <span className="field__hint">{hint}</span> : null}
-    </label>
+      {hint ? <span className="field__hint" id={`${id}-hint`}>{hint}</span> : null}
+    </div>
   )
 }

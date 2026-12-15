@@ -4,8 +4,8 @@ import { describeUploadFormats } from './templateText'
 
 export const MAX_LOGO_BYTES = 10 * 1024 * 1024
 
-const PNG_SIGNATURE = toBytes('\u0089PNG\r\n\u001A\n')
-const JPEG_SIGNATURE = toBytes('ÿØÿ')
+const PNG_SIGNATURE = '\u0089PNG\r\n\u001A\n'
+const JPEG_SIGNATURE = 'ÿØÿ'
 const ALPHA = 3
 const COLOR_CHANNELS = 3
 const ANALYSIS_SIZE = 800
@@ -40,21 +40,18 @@ export interface LoadedLogo {
 export const FULL_CROP: CropArea = { height: 1, width: 1, x: 0, y: 0 }
 export const CENTERED_PLACEMENT: Placement = { scale: 100, x: 0.5, y: 0.5 }
 
-function toBytes(signature: string): number[] {
-  return Array.from(signature, char => char.codePointAt(0) ?? 0)
-}
-
-function hasBytes(bytes: Uint8Array, signature: number[]): boolean {
-  return signature.every((byte, index) => bytes[index] === byte)
+// Сигнатуры записаны строками, где каждый символ — один байт; так их и сравниваем.
+function startsWith(bytes: Uint8Array, signature: string): boolean {
+  return String.fromCodePoint(...bytes.subarray(0, signature.length)) === signature
 }
 
 async function detectFormat(file: File): Promise<UploadFormat | null> {
   const prefix = new Uint8Array(await file.slice(0, 4096).arrayBuffer())
 
-  if (hasBytes(prefix, PNG_SIGNATURE)) {
+  if (startsWith(prefix, PNG_SIGNATURE)) {
     return 'png'
   }
-  if (hasBytes(prefix, JPEG_SIGNATURE)) {
+  if (startsWith(prefix, JPEG_SIGNATURE)) {
     return 'jpg'
   }
 
@@ -220,7 +217,7 @@ export function hasOwnBackground(image: HTMLImageElement, plateColor: string | n
   if (!background || plateColor === null) {
     return true
   }
-  const plate = Uint8ClampedArray.from(plateColor.slice(1).match(/../g) ?? [], hex => Number.parseInt(hex, 16))
+  const plate = Uint8ClampedArray.from(plateColor.matchAll(/[\da-f]{2}/giu), ([hex]) => Number.parseInt(hex, 16))
   return colorDistance(background, 0, plate) > BACKGROUND_TOLERANCE
 }
 

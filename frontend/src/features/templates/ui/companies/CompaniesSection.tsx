@@ -196,11 +196,7 @@ export function CompaniesSection({ data, template, update }: Readonly<CompaniesS
   const actions: CompanyActions = {
     onChange: operations.change,
     onDelete: recipient => void operations.remove(recipient),
-    onDeleteLogo: recipient => {
-      if (recipient.logo) {
-        void operations.removeLogo(recipient.logo, getCompanyName(recipient))
-      }
-    },
+    onDeleteLogo: (recipient, logo) => void operations.removeLogo(logo, getCompanyName(recipient)),
     onEdit: setDialog,
     onInvite: selected => void operations.invite(selected),
   }

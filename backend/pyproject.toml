@@ -18,6 +18,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.0",
 ]
 
@@ -34,12 +37,29 @@ allowed-confusables = [
     "А", "В", "Е", "З", "К", "М", "Н", "О", "Р", "С", "Т", "У", "Х", "б", "×",
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# pytest проверяет через assert и сравнивает с ожидаемыми значениями прямо в тесте;
+# пароли в тестах — выдуманные, для тестовой базы.
+"tests/**" = ["S101", "PLR2004", "S105", "S106"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.ruff.lint.flake8-type-checking]
 # SQLAlchemy и Pydantic читают аннотации полей во время работы, импорты для них нужны в рантайме.
 runtime-evaluated-base-classes = ["app.db.base.Base", "pydantic.BaseModel", "pydantic_settings.BaseSettings"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
 
 [tool.mypy]
 strict = true

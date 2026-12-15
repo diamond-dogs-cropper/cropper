@@ -12,6 +12,9 @@ export const router = createBrowserRouter([
     path: routePaths.home,
     element: <RootLayout />,
     errorElement: <RouteErrorPage />,
+    // Пока грузится чанк первой страницы, видимого содержимого нет; без этого элемента
+    // React Router пишет предупреждение в консоль.
+    hydrateFallbackElement: <output className="visually-hidden">Загрузка страницы</output>,
     children: [
       {
         index: true,

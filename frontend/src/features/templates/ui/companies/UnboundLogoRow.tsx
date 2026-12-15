@@ -36,14 +36,12 @@ export function UnboundLogoRow(props: Readonly<UnboundLogoRowProps>) {
       </div>
       <span className="company-status company-status--unbound">Не из списка</span>
       <div className="company-row__actions">
-        {recipients.length > 0 ? (
-          <BindPicker
-            company={logo.company}
-            disabled={isBusy}
-            onSelect={recipient => { onBind(recipient, logo) }}
-            recipients={recipients}
-          />
-        ) : null}
+        <BindPicker
+          company={logo.company}
+          disabled={isBusy}
+          onSelect={recipient => { onBind(recipient, logo) }}
+          recipients={recipients}
+        />
         <a
           aria-label={`Скачать ${format}`}
           className="icon-button"

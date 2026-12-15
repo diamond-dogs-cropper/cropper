@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback } from 'react'
 import {
   drawLogo,
   type CropArea,
@@ -17,18 +17,21 @@ interface LogoCanvasProps {
 const PREVIEW_SIZE = 1200
 
 export function LogoCanvas({ crop, logo, placement, template }: Readonly<LogoCanvasProps>) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-
-  useEffect(() => {
-    if (canvasRef.current) {
-      drawLogo(canvasRef.current, { crop, logo, placement, template }, PREVIEW_SIZE)
-    }
-  }, [crop, logo, placement, template])
+  // Новый ref-колбэк на каждое изменение: React отдаёт ему canvas, и плашка перерисовывается
+  // до отрисовки страницы; при удалении canvas приходит null.
+  const draw = useCallback(
+    (canvas: HTMLCanvasElement | null) => {
+      if (canvas) {
+        drawLogo(canvas, { crop, logo, placement, template }, PREVIEW_SIZE)
+      }
+    },
+    [crop, logo, placement, template],
+  )
 
   return (
     <canvas
       aria-label="Предпросмотр готовой плашки"
-      ref={canvasRef}
+      ref={draw}
       style={{ aspectRatio: `${String(template.width)} / ${String(template.height)}` }}
     />
   )
